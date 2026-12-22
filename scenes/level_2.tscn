@@ -143,7 +143,8 @@ animations = [{
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sa6j2"]
 atlas = ExtResource("29_bt3ed")
-region = Rect2(13, 8, 348, 1060)
+region = Rect2(25, 19, 324, 1046)
+margin = Rect2(63, 17, 236, 74)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_wftll"]
 atlas = ExtResource("30_jpfju")
@@ -151,23 +152,28 @@ region = Rect2(15, 18, 1019, 282)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_woe84"]
 atlas = ExtResource("31_2wcyd")
-region = Rect2(8, 24, 277, 1018)
+region = Rect2(19, 31, 262, 1003)
+margin = Rect2(154, 60, 298, 117)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_q4ls1"]
 atlas = ExtResource("32_017xt")
-region = Rect2(14, 16, 333, 1054)
+region = Rect2(17, 20, 324, 1042)
+margin = Rect2(63, 21, 236, 78)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_dqjr8"]
 atlas = ExtResource("33_ukaxa")
-region = Rect2(10, 17, 282, 1018)
+region = Rect2(18, 24, 263, 1003)
+margin = Rect2(153, 60, 297, 117)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fn5jj"]
 atlas = ExtResource("34_bjb0b")
-region = Rect2(10, 16, 352, 1038)
+region = Rect2(13, 24, 344, 1023)
+margin = Rect2(153, 40, 216, 97)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_hkd3n"]
 atlas = ExtResource("35_rbite")
-region = Rect2(10, 16, 282, 1019)
+region = Rect2(21, 24, 263, 1003)
+margin = Rect2(153, 60, 297, 117)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_ci4bi"]
 animations = [{
