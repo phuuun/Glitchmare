@@ -17,6 +17,7 @@ const FEET_OFFSET := 69.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: GameCamera = $Camera2D
+@onready var _hitbox: CollisionShape2D = $CollisionShape2D
 @onready var _sprite_scale := sprite.scale
 
 var health := MAX_HEALTH
@@ -39,6 +40,8 @@ func _physics_process(delta: float) -> void:
 		direction = Input.get_axis("move_left", "move_right")
 		if direction != 0.0:
 			sprite.flip_h = direction < 0.0
+			# The body is drawn beside the picture's middle, so mirroring has to happen around the hitbox.
+			sprite.position.x = 2.0 * _hitbox.position.x if sprite.flip_h else 0.0
 	else:
 		_axis = 0.0
 

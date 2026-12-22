@@ -88,6 +88,27 @@ func movement() -> bool:
 	return true
 
 
+## The drawn feet must stay inside the hitbox whichever way the player looks.
+func turning() -> bool:
+	var level: Level = await open(L1)
+	var player := level.player
+	var hitbox: CollisionShape2D = player.get_node("CollisionShape2D")
+	for action: String in ["move_right", "move_left", "move_right"]:
+		Input.action_press(action)
+		await frames(5)
+		Input.action_release(action)
+		await frames(60)
+		var sprite := player.sprite
+		check(sprite.animation == "idle", "standing still")
+		var picture := sprite.sprite_frames.get_frame_texture("idle", 0).get_image()
+		var body := picture.get_used_rect()
+		var feet := picture.get_region(Rect2i(0, body.end.y - 5, picture.get_width(), 5)).get_used_rect()
+		var side := feet.get_center().x + 0.5 * (feet.size.x % 2) - picture.get_width() / 2.0
+		var drawn := sprite.to_global(Vector2(-side if sprite.flip_h else side, 0)).x
+		near(drawn, hitbox.global_position.x, 5, "feet after " + action)
+	return true
+
+
 func enemies() -> bool:
 	var level: Level = await open(L1)
 	var player := level.player
