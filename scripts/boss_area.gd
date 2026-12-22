@@ -20,8 +20,8 @@ func _process(_delta: float) -> void:
 	if not level.has_all_pieces():
 		level.hud.set_prompt("Need All Puzzle Pieces\n%d/%d" % [level.pieces, Level.TOTAL_PIECES])
 		return
-	level.hud.set_prompt("Press ENTER to\nCast Spell")
-	if Input.is_action_just_pressed("confirm") and not _player.is_dead:
+	level.hud.set_prompt(Device.pick("Press ENTER to", "Press Y to", "Tap here to") + "\nCast Spell")
+	if Input.is_action_just_pressed("cast") and not _player.is_dead:
 		_cast_spell(_player)
 
 

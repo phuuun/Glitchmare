@@ -16,17 +16,23 @@ signal chosen(first: bool)
 @export var first_button := Rect2()
 @export var second_button := Rect2()
 
+## Presses this soon after opening were meant for the game, not for the menu.
+const GRACE := 0.5
+
 var _first := true
+var _open_for := 0.0
 
 
 func open() -> void:
 	_select(start_on_first)
+	_open_for = 0.0
 	show()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_open_for += delta
 	if is_visible_in_tree():
 		queue_redraw()
 
@@ -61,6 +67,8 @@ func _input(event: InputEvent) -> void:
 		_select(true)
 	elif event.is_action_pressed("menu_next"):
 		_select(false)
+	elif _open_for < GRACE:
+		return
 	elif event.is_action_pressed("confirm"):
 		chosen.emit(_first)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:

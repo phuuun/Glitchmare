@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="PackedScene" path="res://scenes/touch_controls.tscn" id="96_touch"]
 [ext_resource type="SpriteFrames" path="res://sprites/enemies/kunti/kunti_sheet.tres" id="97_boss"]
 [ext_resource type="AudioStream" path="res://audio/sfx/forest.ogg" id="98_ambience"]
 [ext_resource type="Script" path="res://scripts/lantern.gd" id="99_lantern"]
@@ -1412,6 +1413,8 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+
+[node name="TouchControls" parent="." instance=ExtResource("96_touch")]
 
 [node name="PauseMenu" parent="." unique_id=432087655 instance=ExtResource("57_d61pb")]
 

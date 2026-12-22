@@ -58,6 +58,12 @@ func press(action: String) -> void:
 	await frames(2)
 
 
+## Confirms on a menu, once it has been open long enough to listen.
+func choose() -> void:
+	await frames(35)
+	await press("confirm")
+
+
 func movement() -> bool:
 	var level: Level = await open(L1)
 	var player := level.player
@@ -136,7 +142,7 @@ func enemies() -> bool:
 	check(not level.hud.death_screen.visible, "death screen waits two seconds")
 	await frames(60)
 	check(level.hud.death_screen.visible and paused, "death screen opens")
-	await press("confirm")
+	await choose()
 	await frames(5)
 	check(current_scene == level and not paused and player.health == 3, "Yes continues from the checkpoint")
 	return true
@@ -198,7 +204,7 @@ func _click(screen: ChoiceScreen, position: Vector2) -> bool:
 	var scene: Node = screen.owner if screen.owner else screen
 	root.add_child(scene)
 	screen.open()
-	await frames(2)
+	await frames(35)
 	if screen.chosen.has_connections():  # the main menu would really quit or start the game
 		screen.chosen.disconnect(screen._on_chosen)
 	var picked: Array[bool] = []
@@ -230,7 +236,7 @@ func pit() -> bool:
 		check(player.is_dead, "the third fall kills in " + path)
 		await frames(60)
 		check(level.hud.death_screen.visible, "death screen opens")
-		await press("confirm")
+		await choose()
 		await frames(5)
 		check(current_scene == level and not paused and not player.is_dead, "Yes continues the same run")
 		check(player.health == 3 and level.pieces == 1, "with full hearts and the pieces kept")
@@ -239,7 +245,7 @@ func pit() -> bool:
 		player.die()
 		await frames(130)
 		await press("menu_next")
-		await press("confirm")
+		await choose()
 		await scene_swap()
 		check(current_scene.scene_file_path == MENU, "No returns to the menu")
 	return true
@@ -342,7 +348,7 @@ func win_screen() -> bool:
 		await press("menu_previous")
 		if not quit_first:
 			await press("menu_next")
-		await press("confirm")
+		await choose()
 		await scene_swap()
 		check(current_scene.scene_file_path == (MENU if quit_first else L2), "left is Quit, right is Next")
 	return true
@@ -409,6 +415,98 @@ func animations() -> bool:
 	return true
 
 
+## Every action works from a controller, and the hints follow the device in use.
+func controller() -> bool:
+	var level: Level = await open(L1)
+	await frames(60)
+	for case: Array in [["jump", JOY_BUTTON_A], ["sprint", JOY_BUTTON_X], ["cast", JOY_BUTTON_Y], ["pause", JOY_BUTTON_START],
+			["confirm", JOY_BUTTON_A], ["look_down", JOY_BUTTON_DPAD_DOWN], ["move_left", JOY_BUTTON_DPAD_LEFT]]:
+		var event := InputEventJoypadButton.new()
+		event.button_index = case[1]
+		event.pressed = true
+		check(event.is_action_pressed(case[0]), "%s on the controller" % case[0])
+	var stick := InputEventJoypadMotion.new()
+	stick.axis = JOY_AXIS_LEFT_X
+	stick.axis_value = 1.0
+	Input.parse_input_event(stick)
+	await frames(30)
+	near(level.player.velocity.x, 500, 5, "speed with the stick")
+	var device := root.get_node("Device")  # autoloads do not exist yet when this script is compiled
+	check(device.kind == device.Kind.PAD and device.pick("k", "p", "t") == "p", "the controller is noticed")
+	check(not level.get_node("TouchControls").visible, "no touch controls with a controller")
+	stick = stick.duplicate()
+	stick.axis_value = 0.0
+	Input.parse_input_event(stick)
+	await frames(2)
+	# Pressing A in the instant the death screen opens must not pick anything.
+	level._show_screen(level.hud.death_screen)
+	await press("confirm")
+	check(level.hud.death_screen.visible, "an early press picks nothing")
+	await choose()
+	check(not level.hud.death_screen.visible, "a later one does")
+	return true
+
+
+func _finger(level: Level, index: int, spot: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = spot
+	event.pressed = pressed
+	root.get_node("Device")._input(event)
+	level.get_node("TouchControls")._input(event)
+
+
+func _slide(level: Level, index: int, spot: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = spot
+	level.get_node("TouchControls")._input(event)
+
+
+## Two thumbs: walk, run, turn, look down, jump while running, cast and pause.
+func touch() -> bool:
+	var level: Level = await open(L1)
+	var player := level.player
+	var controls: CanvasLayer = level.get_node("TouchControls")
+	var size := (controls.get_node("Face") as Control).size
+	check(not controls.visible, "no touch controls before the first touch")
+	await frames(60)
+	var thumb := Vector2(300, size.y - 300)
+	_finger(level, 0, thumb, true)
+	check(controls.visible, "a touch shows the controls")
+	_slide(level, 0, thumb + Vector2(70, 0))
+	await frames(30)
+	near(player.velocity.x, 500, 5, "walking speed")
+	_slide(level, 0, thumb + Vector2(140, 0))
+	await frames(8)
+	near(player.velocity.x, 900, 5, "running speed")
+	_finger(level, 1, Vector2(size.x - 200, size.y - 200), true)
+	await frames(3)
+	check(player.velocity.y < -1000 and player.velocity.x > 800, "jumping while running")
+	_finger(level, 1, Vector2(size.x - 200, size.y - 200), false)
+	_slide(level, 0, thumb + Vector2(-60, 0))
+	await frames(10)
+	check(player.velocity.x < 0, "turning around")
+	_finger(level, 0, thumb, false)
+	await frames(60)
+	near(player.velocity.x, 0, 1, "speed after letting go")
+	_finger(level, 0, thumb, true)
+	_slide(level, 0, thumb + Vector2(0, 120))
+	await frames(3)
+	check(Input.is_action_pressed("look_down") and not Input.is_action_pressed("move_right"), "pulling down looks down")
+	level.hud.set_prompt("Tap here")
+	await frames(3)
+	var prompt: Control = level.hud.get_node("%PromptBox")
+	_finger(level, 2, prompt.get_global_rect().get_center(), true)
+	await frames(2)
+	check(Input.is_action_pressed("cast") and not Input.is_action_pressed("jump"), "the prompt casts")
+	_finger(level, 3, Vector2(size.x - 110, 100), true)
+	await frames(3)
+	check(paused and not controls.visible, "the pause button pauses")
+	check(not ["look_down", "cast", "pause", "jump"].any(func(action: String) -> bool: return Input.is_action_pressed(action)), "pausing lets go of everything")
+	return true
+
+
 func pausing() -> bool:
 	var level: Level = await open(L1)
 	var menu: CanvasLayer = level.get_node("PauseMenu")
@@ -431,7 +529,7 @@ func pausing() -> bool:
 
 func full_game() -> bool:
 	await open(MENU)
-	await press("confirm")
+	await choose()
 	await scene_swap()
 	for path: String in [L1, L2]:
 		var level := current_scene as Level
@@ -450,7 +548,7 @@ func _beat(level: Level) -> void:
 	player.global_position = circle.global_position + Vector2(0, -60)
 	await frames(20)
 	check(prompt.text.begins_with("Need All"), "prompt asks for pieces")
-	await press("confirm")
+	await press("cast")
 	check(player.controls_enabled, "no spell without all pieces")
 
 	player.set_physics_process(false)
@@ -472,7 +570,7 @@ func _beat(level: Level) -> void:
 	player.global_position = circle.global_position + Vector2(0, -60)
 	await frames(20)
 	check(prompt.text.begins_with("Press ENTER"), "prompt offers the spell")
-	await press("confirm")
+	await press("cast")
 	check(not player.controls_enabled, "casting freezes the player")
 	await frames(240)
 	check(player.controls_enabled and not level.has_node("BossArea/Barrier"), "the spell opens the barrier")
@@ -488,5 +586,5 @@ func _beat(level: Level) -> void:
 			break
 	Input.action_release("move_right")
 	check(level.hud.win_screen.visible, "walking into the portal wins")
-	await press("confirm")
+	await choose()
 	await scene_swap()

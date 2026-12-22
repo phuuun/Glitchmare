@@ -153,6 +153,7 @@ func fall_out() -> void:
 
 
 func revive(spot: Vector2) -> void:
+	Input.action_release("jump")  # the A button that picked "Yes" is no jump
 	is_dead = false
 	set_physics_process(true)
 	heal()
