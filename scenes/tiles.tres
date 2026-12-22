@@ -29,7 +29,7 @@ normal_texture = ExtResource("2_hj1rj")
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hj1rj"]
 resource_name = "Bg_0"
 texture = SubResource("CanvasTexture_11dsw")
-texture_region_size = Vector2i(104, 102)
+texture_region_size = Vector2i(104, 104)
 0:0/0 = 0
 0:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_0dc3g")
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-52, -51, 52, -51, 52, 51, -52, 51)
@@ -74,7 +74,7 @@ normal_texture = ExtResource("8_cncau")
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cncau"]
 resource_name = "Bg_1"
 texture = SubResource("CanvasTexture_pl72v")
-texture_region_size = Vector2i(103, 104)
+texture_region_size = Vector2i(105, 104)
 0:0/0 = 0
 0:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_vlua7")
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-51.5, -52, 51.5, -52, 51.5, 52, -51.5, 52)
@@ -119,7 +119,7 @@ normal_texture = ExtResource("14_oewem")
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_oewem"]
 resource_name = "Bg_2"
 texture = SubResource("CanvasTexture_brxmo")
-texture_region_size = Vector2i(96, 104)
+texture_region_size = Vector2i(104, 104)
 0:0/0 = 0
 0:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_s4cfh")
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-48, -52, 48, -52, 48, 52, -48, 52)
@@ -134,7 +134,7 @@ normal_texture = ExtResource("16_5hcw2")
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5hcw2"]
 resource_name = "Platform_1.3"
 texture = SubResource("CanvasTexture_7muu5")
-texture_region_size = Vector2i(99, 105)
+texture_region_size = Vector2i(105, 105)
 0:0/0 = 0
 0:0/0/occlusion_layer_0/polygon_0/polygon = SubResource("OccluderPolygon2D_qp47t")
 0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-49.5, -52.5, 49.5, -52.5, 49.5, 52.5, -49.5, 52.5)
