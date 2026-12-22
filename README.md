@@ -2,9 +2,9 @@
 
 A 2D pixel-art platformer: collect puzzle pieces to beat the ghosts.
 
-**Work in progress.** This branch is the original Unity version and it doesn't currently run. The
-game is being remade from scratch in Godot, starting on the
-[`godot-migration`](../../tree/godot-migration) branch.
+Made with Godot 4.7. To play, open the folder in Godot and press F5.
+
+**Controls:** A/D move, Shift run, Space jump, S look down, Enter cast, Esc pause.
 
 ## Credits
 
