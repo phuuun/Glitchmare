@@ -2,7 +2,9 @@
 
 A 2D pixel-art platformer: collect puzzle pieces to beat the ghosts.
 
-Made with Godot 4.7. To play, open the folder in Godot and press F5.
+**[Play it in your browser](https://phuuun.itch.io/glitchmare)**, or [download it](https://github.com/phuuun/Glitchmare/releases/latest) for Windows, Linux or Android.
+
+Made with Godot 4.7. To work on it, open the folder in Godot and press F5.
 
 **Controls**
 
@@ -15,7 +17,7 @@ Made with Godot 4.7. To play, open the folder in Godot and press F5.
 | Cast | Enter | Y | Tap the message |
 | Pause | Esc | Start | Pause button |
 
-**Web version:** in Godot, Project > Export > Web > Export Project.
+**Building it:** in Godot, Project > Export, pick Web, Windows, Linux or Android, then Export Project.
 
 ## Credits
 
