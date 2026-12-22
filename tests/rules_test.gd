@@ -184,6 +184,7 @@ func clicks_and_music() -> bool:
 	for path: String in [L1, L2]:
 		var level: Level = await open(path)
 		check(level.get_node("Music").stream.loop, "music loops")
+		check(level.get_node("Ambience").stream.loop and level.get_node("Ambience").playing, "the ambience plays and loops")
 	for case: Array in [[Vector2(960, 685), true], [Vector2(960, 830), false]]:
 		check(await _click(load(MENU).instantiate(), case[0]) == case[1], "menu click at %s" % case[0])
 	for case: Array in [[Vector2(800, 925), true], [Vector2(925, 925), false], [Vector2(1200, 925), false]]:
@@ -344,6 +345,41 @@ func win_screen() -> bool:
 		await press("confirm")
 		await scene_swap()
 		check(current_scene.scene_file_path == (MENU if quit_first else L2), "left is Quit, right is Next")
+	return true
+
+
+## Every move makes its own sound, and standing still makes none.
+func sounds() -> bool:
+	var level: Level = await open(L1)
+	var player := level.player
+	var heard := []
+	level.child_entered_tree.connect(func(node: Node) -> void:
+		if node is AudioStreamPlayer:
+			heard.append(node.stream.resource_path.get_file().get_basename()))
+	await frames(90)
+	heard.clear()
+	await frames(60)
+	check(heard.is_empty(), "silence while standing: %s" % [heard])
+	Input.action_press("move_right")
+	await frames(60)
+	check(heard.count("step") in [2, 3], "walking steps: %s" % [heard])
+	heard.clear()
+	Input.action_press("sprint")
+	await frames(24)
+	Input.action_release("sprint")
+	Input.action_release("move_right")
+	await frames(30)
+	heard.clear()
+	await press("jump")
+	await frames(70)
+	check(heard == ["jump", "land"], "a jump: %s" % [heard])
+	heard.clear()
+	player.take_damage()
+	await frames(80)
+	player.health = 1
+	player.take_damage()
+	await frames(5)
+	check(heard == ["hurt", "die"], "one hit, then death: %s" % [heard])
 	return true
 
 

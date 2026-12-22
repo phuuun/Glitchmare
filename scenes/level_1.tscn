@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="AudioStream" path="res://audio/sfx/forest.ogg" id="98_ambience"]
 [ext_resource type="Script" path="res://scripts/lantern.gd" id="99_lantern"]
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_q0ron"]
 [ext_resource type="Script" path="res://scripts/backdrop.gd" id="2_ffvxj"]
@@ -1419,6 +1420,12 @@ position = Vector2(-783, -25)
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=101259011]
 process_mode = 3
 stream = ExtResource("36_asvak")
+autoplay = true
+
+[node name="Ambience" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("98_ambience")
+volume_db = 1.0
 autoplay = true
 
 [node name="Air" type="CanvasLayer" parent="." unique_id=845984598]

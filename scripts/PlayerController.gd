@@ -9,6 +9,14 @@ const MAX_HEALTH := 3
 const FEET_OFFSET := 69.0
 ## Seconds a jump still counts after leaving a ledge, or before touching the ground.
 const JUMP_GRACE := 0.12
+## Pictures in which a foot comes down.
+const STEPS := {"walk": [1, 3, 5, 7], "run": [3, 8]}
+
+const JUMP_SOUND := preload("res://audio/sfx/jump.wav")
+const LAND_SOUND := preload("res://audio/sfx/land.wav")
+const STEP_SOUND := preload("res://audio/sfx/step.wav")
+const HURT_SOUND := preload("res://audio/sfx/hurt.wav")
+const DIE_SOUND := preload("res://audio/sfx/die.wav")
 
 @export var walk_speed := 500.0
 @export var run_speed := 900.0
@@ -20,6 +28,7 @@ const JUMP_GRACE := 0.12
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var camera: GameCamera = $Camera2D
 @onready var _hitbox: CollisionShape2D = $CollisionShape2D
+@onready var _level := get_parent() as Level
 @onready var _sprite_scale := sprite.scale
 
 var health := MAX_HEALTH
@@ -32,6 +41,10 @@ var _since_press := 1.0
 
 ## The last place on solid ground with room on both sides. Falls lead back here.
 @onready var safe_spot := global_position
+
+
+func _ready() -> void:
+	sprite.frame_changed.connect(_step)
 
 
 func _physics_process(delta: float) -> void:
@@ -47,6 +60,7 @@ func _physics_process(delta: float) -> void:
 			velocity.y = jump_velocity
 			_squash(Vector2(0.82, 1.18))
 			_dust(6)
+			_level.play_sfx(JUMP_SOUND, 0.06)
 
 		direction = Input.get_axis("move_left", "move_right")
 		if direction != 0.0:
@@ -64,6 +78,7 @@ func _physics_process(delta: float) -> void:
 	if was_airborne and is_on_floor() and fall_speed > 500.0:
 		_squash(Vector2(1.2, 0.8))
 		_dust(10)
+		_level.play_sfx(LAND_SOUND, 0.08, clampf(fall_speed / 1900.0, 0.35, 1.0))
 		if fall_speed > 1900.0:
 			camera.shake(0.35)
 	if not is_dead:
@@ -83,9 +98,14 @@ func _animate() -> void:
 	elif absf(velocity.x) < 10.0:
 		sprite.play("idle")
 	elif absf(velocity.x) <= walk_speed:
-		sprite.play("walk")
+		sprite.play("walk", 1.7)
 	else:
-		sprite.play("run")
+		sprite.play("run", 3.0)
+
+
+func _step() -> void:
+	if is_on_floor() and sprite.frame in STEPS.get(sprite.animation, []):
+		_level.play_sfx(STEP_SOUND, 0.12)
 
 
 ## Stretches the picture for a moment; the feet stay where they are.
@@ -154,6 +174,7 @@ func take_damage() -> void:
 	if health <= 0:
 		die()
 	else:
+		_level.play_sfx(HURT_SOUND, 0.04)
 		_protect()
 
 
@@ -173,6 +194,7 @@ func die() -> void:
 	if is_dead:
 		return
 	is_dead = true
+	_level.play_sfx(DIE_SOUND)
 	velocity = Vector2.ZERO
 	sprite.play("die")
 	await get_tree().create_timer(2.0, false).timeout

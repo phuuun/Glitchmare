@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="AudioStream" path="res://audio/sfx/furnace.ogg" id="98_ambience"]
 [ext_resource type="Script" path="res://scripts/lantern.gd" id="99_lantern"]
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_bbkd8"]
 [ext_resource type="Script" path="res://scripts/backdrop.gd" id="2_fw1tk"]
@@ -2591,6 +2592,12 @@ second_button = Rect2(489, 480, 207, 85)
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1203311093]
 process_mode = 3
 stream = ExtResource("43_cjk1e")
+autoplay = true
+
+[node name="Ambience" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+stream = ExtResource("98_ambience")
+volume_db = 4.0
 autoplay = true
 
 [node name="Air" type="CanvasLayer" parent="." unique_id=1771932159]

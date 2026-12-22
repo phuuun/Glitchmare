@@ -1,6 +1,7 @@
 extends Sprite2D
 ## A checkpoint. Standing next to it lights it, and lighting it for the first time refills the hearts.
 
+const LIGHT_SOUND := preload("res://audio/sfx/lantern.wav")
 const UNLIT := Color(0.45, 0.5, 0.65)
 
 var lit := false
@@ -25,4 +26,5 @@ func _physics_process(_delta: float) -> void:
 		modulate = Color.WHITE
 		_light.base /= 0.35
 		player.heal()
+		_level.play_sfx(LIGHT_SOUND)
 		Burst.at(_level, global_position + Vector2(0, -20), Color(1, 0.75, 0.35), 22, 340.0)

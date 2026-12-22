@@ -48,9 +48,12 @@ func has_all_pieces() -> bool:
 	return pieces >= TOTAL_PIECES
 
 
-func play_sfx(stream: AudioStream) -> void:
+## Wobble varies the pitch a little, so repeated sounds do not drill.
+func play_sfx(stream: AudioStream, wobble := 0.0, volume := 1.0) -> void:
 	var sfx := AudioStreamPlayer.new()
 	sfx.stream = stream
+	sfx.pitch_scale = randf_range(1.0 - wobble, 1.0 + wobble)
+	sfx.volume_linear = volume
 	sfx.finished.connect(sfx.queue_free)
 	add_child(sfx)
 	sfx.play()
