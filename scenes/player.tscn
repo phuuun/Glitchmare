@@ -281,8 +281,6 @@ shape = SubResource("CapsuleShape2D_p21yu")
 [node name="Camera2D" type="Camera2D" parent="." unique_id=492210259]
 zoom = Vector2(2, 2)
 process_callback = 0
-position_smoothing_enabled = true
-position_smoothing_speed = 4.6
 script = ExtResource("27_dt7fs")
 
 [node name="Lantern" type="PointLight2D" parent="." unique_id=1727627516]

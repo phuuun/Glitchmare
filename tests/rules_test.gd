@@ -137,8 +137,8 @@ func enemies() -> bool:
 	await frames(60)
 	check(level.hud.death_screen.visible and paused, "death screen opens")
 	await press("confirm")
-	await scene_swap()
-	check(current_scene != level and current_scene.scene_file_path == L1 and not paused, "Yes restarts the level")
+	await frames(5)
+	check(current_scene == level and not paused and player.health == 3, "Yes continues from the checkpoint")
 	return true
 
 
@@ -215,14 +215,122 @@ func _click(screen: ChoiceScreen, position: Vector2) -> bool:
 func pit() -> bool:
 	for path: String in [L1, L2]:
 		var level: Level = await open(path)
-		level.player.global_position = level.get_node("DeathPit").global_position + Vector2(0, -150)
-		await frames(20)
-		check(level.player.is_dead, "the pit kills in " + path)
+		var player := level.player
+		await frames(60)
+		var ground := player.global_position
+		level.collect_piece()
+		for fall in 3:
+			player.global_position = level.get_node("DeathPit").global_position + Vector2(0, -150)
+			await frames(20)
+			check(player.health == 2 - fall, "fall %d costs one heart" % (fall + 1))
+			if fall < 2:
+				check(not player.is_dead and player.global_position.distance_to(ground) < 5, "a fall leads back to the last ground")
+			await frames(70)
+		check(player.is_dead, "the third fall kills in " + path)
+		await frames(60)
+		check(level.hud.death_screen.visible, "death screen opens")
+		await press("confirm")
+		await frames(5)
+		check(current_scene == level and not paused and not player.is_dead, "Yes continues the same run")
+		check(player.health == 3 and level.pieces == 1, "with full hearts and the pieces kept")
+		await frames(40)
+		check(player.is_on_floor() and player.global_position.distance_to(ground) < 5, "at the checkpoint")
+		player.die()
 		await frames(130)
 		await press("menu_next")
 		await press("confirm")
 		await scene_swap()
 		check(current_scene.scene_file_path == MENU, "No returns to the menu")
+	return true
+
+
+## Every lantern must stand on ground, light up, heal and become the place to come back to.
+func lanterns() -> bool:
+	for path: String in [L1, L2]:
+		var level: Level = await open(path)
+		var player := level.player
+		level.get_node("Enemies").process_mode = Node.PROCESS_MODE_DISABLED
+		for lantern in level.get_node("Decor").get_children():
+			if not lantern.name.begins_with("Lantern"):
+				continue
+			player.global_position = lantern.global_position + Vector2(-17, -70)
+			player.velocity = Vector2.ZERO
+			player.health = 1
+			await frames(40)
+			check(lantern.lit and player.health == 3, "%s in %s lights and heals" % [lantern.name, path])
+			check(absf(level.checkpoint.x + 17 - lantern.global_position.x) < 5, "%s is the checkpoint" % lantern.name)
+			check(player.is_on_floor() and absf(player.global_position.y - level.checkpoint.y) < 12, "%s stands on ground" % lantern.name)
+	return true
+
+
+func jump_grace() -> bool:
+	var level: Level = await open(L1)
+	var player := level.player
+	await frames(60)
+	var ground := player.global_position
+	# A press shortly before landing still jumps; one long before does not.
+	for case: Array in [[30.0, true], [260.0, false]]:
+		player.global_position = ground - Vector2(0, case[0])
+		player.velocity = Vector2.ZERO
+		await frames(2)
+		player._since_floor = 1.0  # as after a real jump
+		await press("jump")
+		var jumped := false
+		for i in 40:
+			await physics_frame
+			jumped = jumped or player.velocity.y < -900
+		check(jumped == case[1], "press %d px above the ground" % case[0])
+		await frames(50)
+	# Walking off the left edge of the level: a slightly late press still jumps, only once.
+	for case: Array in [[2, true], [14, false]]:
+		player.global_position = Vector2(-1190, ground.y)
+		player.velocity = Vector2.ZERO
+		await frames(5)
+		Input.action_press("move_left")
+		while player.is_on_floor():
+			await physics_frame
+		await frames(case[0])
+		var event := InputEventAction.new()
+		event.action = "jump"
+		event.pressed = true
+		Input.parse_input_event(event)
+		await frames(3)
+		check((player.velocity.y < -900) == case[1], "press %d frames after the edge" % case[0])
+		Input.action_release("jump")
+		Input.action_release("move_left")
+	return true
+
+
+## The player stays on screen in a long fall and sees at least a second ahead at full speed.
+func camera_view() -> bool:
+	var level: Level = await open(L1)
+	var player := level.player
+	var half := Vector2(960, 540)
+	await frames(60)
+	player.global_position.x = -1100
+	Input.action_press("move_right")
+	Input.action_press("sprint")
+	await frames(70)
+	var center := player.camera.get_screen_center_position()
+	check((center.x + half.x / player.camera.zoom.x - player.global_position.x - 17) / player.velocity.x > 1.0, "a second of warning")
+	Input.action_release("move_right")
+	Input.action_release("sprint")
+	await frames(40)
+	var calm := player.camera.global_position.y
+	Input.action_press("look_down")
+	await frames(60)
+	check(player.camera.global_position.y > calm + 200, "holding S looks down")
+	Input.action_release("look_down")
+	level.get_node("DeathPit").process_mode = Node.PROCESS_MODE_DISABLED
+	player.global_position = Vector2(3300, -2600)
+	player.velocity = Vector2.ZERO
+	player.camera.snap()
+	for i in 45:
+		await physics_frame
+		center = player.camera.get_screen_center_position()
+		if center.y + half.y / player.camera.zoom.y - player.global_position.y - 69 < 200:
+			check(false, "the ground below stays in view, frame %d" % i)
+			break
 	return true
 
 

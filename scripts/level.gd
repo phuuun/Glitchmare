@@ -15,6 +15,10 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 
 var pieces := 0
 
+## Where the player comes back after dying: the last lantern, or the start.
+@onready var checkpoint := player.global_position
+@onready var _last_health := player.health
+
 
 func _ready() -> void:
 	player.health_changed.connect(_on_health_changed)
@@ -26,6 +30,10 @@ func _ready() -> void:
 
 func _on_health_changed(health: int) -> void:
 	hud.set_health(health)
+	var hurt := health < _last_health
+	_last_health = health
+	if not hurt:
+		return
 	player.camera.shake(0.8)
 	var look: ShaderMaterial = $Screen/Look.material
 	create_tween().tween_method(func(value: float) -> void: look.set_shader_parameter("glitch", value), 1.0, 0.0, 0.45)
@@ -58,7 +66,7 @@ func _go_to(scene: String) -> void:
 
 
 func _on_death_pit_body_entered(body: Node2D) -> void:
-	(body as Player).die()
+	(body as Player).fall_out()
 
 
 func _on_portal_body_entered(body: Node2D) -> void:
@@ -67,7 +75,12 @@ func _on_portal_body_entered(body: Node2D) -> void:
 
 
 func _on_death_choice(first: bool) -> void:
-	_go_to(scene_file_path if first else MAIN_MENU)
+	if not first:
+		_go_to(MAIN_MENU)
+		return
+	hud.death_screen.hide()
+	get_tree().paused = false
+	player.revive(checkpoint)
 
 
 func _on_win_choice(quit: bool) -> void:
