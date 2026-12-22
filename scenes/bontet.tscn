@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bontet.gd" id="1_ba4mh"]
+[ext_resource type="Texture2D" path="res://sprites/enemies/bontet/bontet_kanan.png" id="2_xjmoy"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6qnmx"]
+size = Vector2(87.6, 90.8)
+
+[node name="Bontet" type="Area2D" unique_id=1323570342]
+z_index = 1
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_ba4mh")
+
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1758282209]
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("2_xjmoy")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=435718845]
+shape = SubResource("RectangleShape2D_6qnmx")

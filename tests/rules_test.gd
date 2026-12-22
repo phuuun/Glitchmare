@@ -1,0 +1,273 @@
+extends SceneTree
+## Run one scenario:  godot --headless --fixed-fps 60 -s tests/rules_test.gd -- movement
+## Run all of them:   tests/run.sh
+
+const L1 := "res://scenes/level_1.tscn"
+const L2 := "res://scenes/level_2.tscn"
+const MENU := "res://scenes/main_menu.tscn"
+
+var failures := 0
+
+
+func _initialize() -> void:
+	var scenario := OS.get_cmdline_user_args()[0]
+	# A script error aborts the scenario, so only an explicit "true" counts as finished.
+	check(await call(scenario) == true, "scenario ran to the end")
+	print("%s: %s" % [scenario, "PASS" if failures == 0 else "FAIL"])
+	quit(mini(failures, 1))
+
+
+func check(ok: bool, what: String) -> void:
+	if not ok:
+		failures += 1
+		printerr("  failed: ", what)
+
+
+func near(value: float, wanted: float, slack: float, what: String) -> void:
+	check(absf(value - wanted) <= slack, "%s is %.1f, wanted %.1f" % [what, value, wanted])
+
+
+func frames(count: int) -> void:
+	for i in count:
+		await physics_frame
+
+
+func open(path: String) -> Node:
+	change_scene_to_file(path)
+	await frames(3)
+	return current_scene
+
+
+func press(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	Input.parse_input_event(event)
+	await frames(2)
+	event = event.duplicate()
+	event.pressed = false
+	Input.parse_input_event(event)
+	await frames(2)
+
+
+func movement() -> bool:
+	var level: Level = await open(L1)
+	var player := level.player
+	await frames(60)
+	check(player.is_on_floor(), "player lands on the ground")
+	var ground := player.position.y
+
+	Input.action_press("move_right")
+	await frames(25)
+	near(player.velocity.x, 500, 1, "walk speed")
+	check(player.sprite.animation == "walk", "walk animation")
+	Input.action_press("sprint")
+	await frames(5)
+	near(player.velocity.x, 900, 1, "run speed")
+	check(player.sprite.animation == "run", "run animation")
+	Input.action_release("sprint")
+	Input.action_release("move_right")
+	await frames(25)
+	check(player.sprite.animation == "idle", "idle animation")
+
+	var top := ground
+	Input.action_press("jump")
+	for i in 60:
+		await physics_frame
+		top = minf(top, player.position.y)
+	Input.action_release("jump")
+	near(ground - top, 287, 20, "jump height")
+	return true
+
+
+func enemies() -> bool:
+	var level: Level = await open(L1)
+	var player := level.player
+	var bontet: Bontet = level.get_node("Enemies").get_child(0)
+
+	player.global_position = bontet.global_position + Vector2(0, -160)
+	var bounced := false
+	for i in 40:
+		await physics_frame
+		bounced = bounced or player.velocity.y < -900
+	check(bounced, "stomping bounces the player")
+	check(not is_instance_valid(bontet), "stomping removes the bontet")
+	check(player.health == 3, "stomping costs no heart")
+
+	player.set_physics_process(false)
+	player.velocity.y = -1.0  # not falling, so teleporting away never counts as a stomp
+	bontet = level.get_node("Enemies").get_child(1)
+	for hit in 3:
+		check(player.health == 3 - hit, "one heart per hit (hit %d)" % hit)
+		player.global_position = bontet.global_position
+		await frames(5)
+		player.global_position = Vector2(0, -2000)
+		await frames(70)
+	check(player.health == 0 and player.is_dead, "three hits kill")
+	check(not level.hud.death_screen.visible, "death screen waits two seconds")
+	await frames(60)
+	check(level.hud.death_screen.visible and paused, "death screen opens")
+	await press("confirm")
+	await frames(5)
+	check(current_scene != level and current_scene.scene_file_path == L1 and not paused, "Yes restarts the level")
+	return true
+
+
+func high_stomps() -> bool:
+	var level: Level = await open(L1)
+	level.player.set_physics_process(false)
+	for index in 5:
+		var bontet: Bontet = level.get_node("Enemies").get_child(0)
+		bontet.travel = Vector2.ZERO
+		bontet._start = Vector2(0, -6000)
+		await frames(3)
+		level.player.global_position = bontet.global_position - Vector2(0, 260 + 250 * index)
+		level.player.velocity = Vector2.ZERO
+		level.player.set_physics_process(true)
+		await frames(75)
+		check(level.player.health == 3 and not is_instance_valid(bontet), "stomp from height %d" % index)
+		level.player.set_physics_process(false)
+		level.player.global_position = Vector2(0, -9000)
+		await frames(5)
+	return true
+
+
+func lift_jump() -> bool:
+	var level: Level = await open(L1)
+	var player := level.player
+	var lift: Node2D = level.get_node("Platforms").get_child(0)
+	for wait: int in [40, 60 * int(lift.travel.length()) / int(lift.speed) + 20]:  # going up, going down
+		lift._time = wait / 60.0
+		await frames(2)
+		player.global_position = lift.global_position + Vector2(-17, -125)
+		player.velocity = Vector2.ZERO
+		await frames(12)
+		check(player.is_on_floor(), "standing on the lift")
+		Input.action_press("jump")
+		await frames(2)
+		near(player.velocity.y, -1500, 140, "lift jump speed")
+		Input.action_release("jump")
+		await frames(5)
+	return true
+
+
+func clicks_and_music() -> bool:
+	for path: String in [L1, L2]:
+		var level: Level = await open(path)
+		check(level.get_node("Music").stream.loop, "music loops")
+	for case: Array in [[Vector2(960, 685), true], [Vector2(960, 830), false]]:
+		check(await _click(load(MENU).instantiate(), case[0]) == case[1], "menu click at %s" % case[0])
+	for case: Array in [[Vector2(800, 925), true], [Vector2(925, 925), false], [Vector2(1200, 925), false]]:
+		var hud: Hud = load("res://scenes/hud.tscn").instantiate()
+		check(await _click(hud.get_node("WinScreen"), case[0]) == case[1], "win screen click at %s" % case[0])
+	return true
+
+
+## Sends a real click to a menu (position as on a 1920x1080 screen) and returns whether it picked the first option.
+func _click(screen: ChoiceScreen, position: Vector2) -> bool:
+	var scene: Node = screen.owner if screen.owner else screen
+	root.add_child(scene)
+	screen.open()
+	await frames(2)
+	if screen.chosen.has_connections():  # the main menu would really quit or start the game
+		screen.chosen.disconnect(screen._on_chosen)
+	var picked: Array[bool] = []
+	screen.chosen.connect(func(first: bool) -> void: picked.append(first))
+	var event := InputEventMouseButton.new()
+	event.button_index = MOUSE_BUTTON_LEFT
+	event.pressed = true
+	event.position = position / Vector2(1920, 1080) * screen.size  # headless windows are square
+	screen._input(event)
+	check(picked.size() == 1, "one click makes one choice")
+	scene.queue_free()
+	return picked[0]
+
+
+func pit() -> bool:
+	for path: String in [L1, L2]:
+		var level: Level = await open(path)
+		level.player.global_position = level.get_node("DeathPit").global_position + Vector2(0, -150)
+		await frames(20)
+		check(level.player.is_dead, "the pit kills in " + path)
+		await frames(130)
+		await press("menu_next")
+		await press("confirm")
+		await frames(5)
+		check(current_scene.scene_file_path == MENU, "No returns to the menu")
+	return true
+
+
+func win_screen() -> bool:
+	for quit_first: bool in [true, false]:
+		var level: Level = await open(L1)
+		level._show_screen(level.hud.win_screen)
+		await press("menu_previous")
+		if not quit_first:
+			await press("menu_next")
+		await press("confirm")
+		await frames(5)
+		check(current_scene.scene_file_path == (MENU if quit_first else L2), "left is Quit, right is Next")
+	return true
+
+
+func full_game() -> bool:
+	await open(MENU)
+	await press("confirm")
+	await frames(5)
+	for path: String in [L1, L2]:
+		var level := current_scene as Level
+		check(level != null and level.scene_file_path == path, "reached " + path)
+		await _beat(level)
+	check(current_scene.scene_file_path == MENU, "the final win screen returns to the menu")
+	return true
+
+
+func _beat(level: Level) -> void:
+	var player := level.player
+	var circle: Node2D = level.get_node("BossArea/MagicCircle")
+	var prompt: Label = level.hud.get_node("Prompt")
+	level.get_node("Enemies").process_mode = Node.PROCESS_MODE_DISABLED
+
+	player.global_position = circle.global_position + Vector2(0, -60)
+	await frames(20)
+	check(prompt.text.begins_with("Need All"), "prompt asks for pieces")
+	await press("confirm")
+	check(player.controls_enabled, "no spell without all pieces")
+
+	player.set_physics_process(false)
+	for piece in level.get_node("Pieces").get_children():
+		player.global_position = piece.global_position
+		await frames(4)
+	check(level.pieces == 9, "nine pieces collected")
+	player.set_physics_process(true)
+
+	player.global_position = circle.global_position + Vector2(0, -60)
+	await frames(20)
+	Input.action_press("move_right")
+	await frames(60)
+	Input.action_release("move_right")
+	await frames(25)
+	var barrier_x: float = level.get_node("BossArea/Barrier").global_position.x
+	check(player.global_position.x < barrier_x, "the barrier blocks the way")
+
+	player.global_position = circle.global_position + Vector2(0, -60)
+	await frames(20)
+	check(prompt.text.begins_with("Press ENTER"), "prompt offers the spell")
+	await press("confirm")
+	check(not player.controls_enabled, "casting freezes the player")
+	await frames(240)
+	check(player.controls_enabled and not level.has_node("BossArea/Barrier"), "the spell opens the barrier")
+	await frames(120)
+	check(not level.has_node("BossArea/Boss"), "the boss is gone")
+
+	# reach_test.gd covers getting here; this only checks what the portal does.
+	player.global_position = level.get_node("Portal").global_position + Vector2(-120, -60)
+	Input.action_press("move_right")
+	for i in 60:
+		await physics_frame
+		if paused:
+			break
+	Input.action_release("move_right")
+	check(level.hud.win_screen.visible, "walking into the portal wins")
+	await press("confirm")
+	await frames(5)

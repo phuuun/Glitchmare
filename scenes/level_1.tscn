@@ -1,0 +1,384 @@
+[gd_scene format=4]
+
+[ext_resource type="Script" path="res://scripts/level.gd" id="1_q0ron"]
+[ext_resource type="Texture2D" path="res://sprites/backgrounds/background 1.png" id="2_tdlki"]
+[ext_resource type="TileSet" path="res://scenes/tiles.tres" id="3_v8pws"]
+[ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="4_rscm6"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle_piece.tscn" id="5_wom8k"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_3.png" id="6_wa552"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_7.png" id="7_v0i6o"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_4.png" id="8_bamb7"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_2.png" id="9_8jqp6"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_9.png" id="10_jscgt"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_8.png" id="11_0bysi"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_5.png" id="12_y0ove"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_6.png" id="13_awarj"]
+[ext_resource type="PackedScene" path="res://scenes/bontet.tscn" id="14_uuj1x"]
+[ext_resource type="Script" path="res://scripts/boss_area.gd" id="15_3x5jj"]
+[ext_resource type="AudioStream" path="res://audio/sfx/KUNTI.mp3" id="16_75ls7"]
+[ext_resource type="Texture2D" path="res://sprites/hazards/api/api 1.png" id="17_gwsl1"]
+[ext_resource type="Texture2D" path="res://sprites/hazards/api/api 2.png" id="18_lkded"]
+[ext_resource type="Texture2D" path="res://sprites/hazards/api/api 3.png" id="19_ensge"]
+[ext_resource type="Texture2D" path="res://sprites/hazards/api/api 4.png" id="20_qb2q0"]
+[ext_resource type="Texture2D" path="res://sprites/hazards/api/api 5.png" id="21_x3eym"]
+[ext_resource type="Texture2D" path="res://sprites/hazards/api/api 6.png" id="22_ffvxj"]
+[ext_resource type="Texture2D" path="res://sprites/hazards/api/api 7.png" id="23_yfehg"]
+[ext_resource type="Texture2D" path="res://sprites/hazards/api/api 8.png" id="24_48b18"]
+[ext_resource type="Texture2D" path="res://sprites/enemies/kunti/die/kunti die_1.png" id="25_88rua"]
+[ext_resource type="Texture2D" path="res://sprites/enemies/kunti/die/kunti die_2.png" id="26_4ila6"]
+[ext_resource type="Texture2D" path="res://sprites/enemies/kunti/idle/kunti idle_2.png" id="27_lvvyj"]
+[ext_resource type="Texture2D" path="res://sprites/enemies/kunti/idle/kunti idle_1.png" id="28_iwav6"]
+[ext_resource type="Texture2D" path="res://sprites/enemies/kunti/idle/kunti idle_3.png" id="29_n50md"]
+[ext_resource type="Texture2D" path="res://sprites/player/enchanting/enchanting 1_kanan.png" id="30_mteb0"]
+[ext_resource type="Texture2D" path="res://sprites/player/enchanting/enchanting 2_kanan.png" id="31_7dh7s"]
+[ext_resource type="Texture2D" path="res://sprites/player/enchanting/enchanting 3_kanan.png" id="32_ymcg8"]
+[ext_resource type="Texture2D" path="res://sprites/portal/Portal_1.png" id="33_gdkps"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="34_fgw8e"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="35_uvb5a"]
+[ext_resource type="AudioStream" path="res://audio/music/BG MUSIC LV 1.mp3" id="36_asvak"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ac6pt"]
+size = Vector2(33576, 100)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5vesh"]
+size = Vector2(83.91686, 40)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_y1m3s"]
+animations = [{
+"frames": [{
+"duration": 0.0833,
+"texture": ExtResource("17_gwsl1")
+}, {
+"duration": 0.0833,
+"texture": ExtResource("18_lkded")
+}, {
+"duration": 0.0833,
+"texture": ExtResource("19_ensge")
+}, {
+"duration": 0.0833,
+"texture": ExtResource("20_qb2q0")
+}, {
+"duration": 0.0833,
+"texture": ExtResource("21_x3eym")
+}, {
+"duration": 0.0833,
+"texture": ExtResource("22_ffvxj")
+}, {
+"duration": 0.0833,
+"texture": ExtResource("23_yfehg")
+}, {
+"duration": 0.0833,
+"texture": ExtResource("24_48b18")
+}],
+"loop": 1,
+"name": &"burn",
+"speed": 1.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5gq73"]
+atlas = ExtResource("25_88rua")
+region = Rect2(0, 23, 351, 879)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_uuude"]
+atlas = ExtResource("26_4ila6")
+region = Rect2(6, 0, 878, 338)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f7q5x"]
+atlas = ExtResource("27_lvvyj")
+region = Rect2(17, 24, 178, 878)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d61pb"]
+atlas = ExtResource("28_iwav6")
+region = Rect2(19, 18, 342, 877)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_p48aj"]
+atlas = ExtResource("29_n50md")
+region = Rect2(6, 35, 355, 879)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_dpqbu"]
+animations = [{
+"frames": [{
+"duration": 0.167,
+"texture": SubResource("AtlasTexture_5gq73")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_uuude")
+}],
+"loop": 0,
+"name": &"die",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 5.333,
+"texture": SubResource("AtlasTexture_f7q5x")
+}, {
+"duration": 2.15,
+"texture": SubResource("AtlasTexture_d61pb")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_p48aj")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 1.0
+}]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cjipi"]
+atlas = ExtResource("30_mteb0")
+region = Rect2(353, 73, 89, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ou1ya"]
+atlas = ExtResource("31_7dh7s")
+region = Rect2(349, 72, 93, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6ej1v"]
+atlas = ExtResource("32_ymcg8")
+region = Rect2(364, 78, 90, 48)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_6krs4"]
+animations = [{
+"frames": [{
+"duration": 0.34,
+"texture": SubResource("AtlasTexture_cjipi")
+}, {
+"duration": 0.34,
+"texture": SubResource("AtlasTexture_ou1ya")
+}, {
+"duration": 0.34,
+"texture": SubResource("AtlasTexture_6ej1v")
+}],
+"loop": 1,
+"name": &"cast",
+"speed": 1.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ucjku"]
+size = Vector2(100, 1352.6285)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jjkyn"]
+size = Vector2(75.97351, 186.98187)
+
+[node name="Level1" type="Node2D" unique_id=702309984]
+script = ExtResource("1_q0ron")
+next_level = "res://scenes/level_2.tscn"
+
+[node name="Sky" type="CanvasLayer" parent="." unique_id=2077554164]
+layer = -10
+
+[node name="Color" type="ColorRect" parent="Sky" unique_id=570965039]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.1254902, 0.19215688, 0.25490198, 1)
+
+[node name="Background" type="Parallax2D" parent="." unique_id=27420804]
+z_index = -11
+scroll_scale = Vector2(0.1, 1)
+scroll_offset = Vector2(1136.7, 0)
+repeat_size = Vector2(3106.5, 0)
+repeat_times = 3
+
+[node name="Picture" type="Sprite2D" parent="Background" unique_id=1234985595]
+position = Vector2(540, 0)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("2_tdlki")
+
+[node name="BackgroundTiles" type="TileMapLayer" parent="." unique_id=320632637]
+modulate = Color(0.4242118, 0.43176857, 0.5597484, 1)
+tile_map_data = PackedByteArray("AAAxAA0AAAAAAAAAAAAxAAwAAAAAAAAAAAAyAAwAAAAAAAAAAAAzAAwAAAAAAAAAAAA0AAwAAAAAAAAAAAAxAAsAAAAAAAAAAAAyAAsAAAAAAAAAAAAzAAsAAAAAAAAAAAA0AAsAAAAAAAAAAAAxAAoAAAAAAAAAAAAyAAoAAwAAAAAAAAAzAAoAAwAAAAAAAAAwAAkAAAAAAAAAAAAxAAkAAAAAAAAAAAAyAAkAAAAAAAAAAAAzAAkAAAAAAAAAAAA0AAkAAAAAAAAAAAAwAAgAAwAAAAAAAAAxAAgAAAAAAAAAAAAyAAgAAAAAAAAAAAAzAAgAAAAAAAAAAAA0AAgAAwAAAAAAAAAxAAcAAAAAAAAAAAAyAAcAAAAAAAAAAAAzAAcAAAAAAAAAAAA0AAcAAwAAAAAAAAAxAAYAAAAAAAAAAAAyAAYAAAAAAAAAAAAzAAYAAwAAAAAAAAD//wQAAwAAAAAAAAAAAAQAAwAAAAAAAAABAAQAAAAAAAAAAAACAAQAAAAAAAAAAAADAAQAAAAAAAAAAAD//wMAAwAAAAAAAAAAAAMAAwAAAAAAAAABAAMAAwAAAAAAAAACAAMAAwAAAAAAAAADAAMAAwAAAAAAAAD//wIAAAAAAAAAAAAAAAIAAwAAAAAAAAABAAIAAAAAAAAAAAACAAIAAAAAAAAAAAADAAIAAAAAAAAAAAACAAEAAAAAAAAAAAADAAEAAAAAAAAAAAA=")
+tile_set = ExtResource("3_v8pws")
+collision_enabled = false
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=281310316]
+z_index = 1
+position = Vector2(0, 62)
+tile_map_data = PackedByteArray("AAAwABAAAAAAAAAAAAAuAA8AAwAAAAAAAAAvAA8AAwAAAAAAAAAwAA8AAAAAAAAAAAA0AA8AAAAAAAAAAAA1AA8AAAAAAAAAAAAuAA4AAwAAAAAAAAAvAA4AAAAAAAAAAAAwAA4AAwAAAAAAAAA0AA4AAAAAAAAAAAA1AA4AAwAAAAAAAAAuAA0AAwAAAAAAAAAvAA0AAAAAAAAAAAAwAA0AAwAAAAAAAAAxAA0AAAAAAAAAAAA0AA0AAAAAAAAAAAA1AA0AAwAAAAAAAAA2AA0AAwAAAAAAAAAuAAwAAwAAAAAAAAAvAAwAAAAAAAAAAAAwAAwAAwAAAAAAAAAxAAwAAAAAAAAAAAAzAAwAAAAAAAAAAAA0AAwAAAAAAAAAAAA1AAwAAAAAAAAAAAA2AAwAAwAAAAAAAAA3AAwAAwAAAAAAAAAoAAsAAwAAAAAAAAApAAsAAwAAAAAAAAAqAAsAAwAAAAAAAAArAAsAAAAAAAAAAAAsAAsAAAAAAAAAAAAtAAsAAwAAAAAAAAAuAAsAAwAAAAAAAAAvAAsAAAAAAAAAAAAwAAsAAAAAAAAAAAAxAAsAAAAAAAAAAAAzAAsAAAAAAAAAAAA0AAsAAAAAAAAAAAA1AAsAAAAAAAAAAAA2AAsAAAAAAAAAAAA3AAsAAwAAAAAAAAAnAAoAAwAAAAAAAAAoAAoAAAAAAAAAAAApAAoAAAAAAAAAAAAqAAoAAAAAAAAAAAArAAoAAAAAAAAAAAAsAAoAAAAAAAAAAAAtAAoAAAAAAAAAAAAuAAoAAAAAAAAAAAAvAAoAAAAAAAAAAAAwAAoAAwAAAAAAAAAxAAoAAAAAAAAAAAAzAAoAAAAAAAAAAAA0AAoAAAAAAAAAAAA1AAoAAwAAAAAAAAA2AAoAAAAAAAAAAAA3AAoAAAAAAAAAAAA4AAoAAAAAAAAAAAAKAAkAAAAAAAAAAAAOAAkAAAAAAAAAAAAmAAkAAwAAAAAAAAAnAAkAAwAAAAAAAAAoAAkAAQAAAAAAAAApAAkAAQAAAAAAAAAqAAkAAQAAAAAAAAArAAkAAwAAAAAAAAAsAAkAAAAAAAAAAAAtAAkAAAAAAAAAAAAuAAkAAwAAAAAAAAAvAAkAAAAAAAAAAAAwAAkAAAAAAAAAAAAxAAkAAAAAAAAAAAAzAAkAAAAAAAAAAAA0AAkAAAAAAAAAAAA1AAkAAAAAAAAAAAA2AAkAAAAAAAAAAAA3AAkAAAAAAAAAAAA4AAkAAAAAAAAAAAA5AAkAAAAAAAAAAAAKAAgAAAAAAAAAAAAOAAgAAAAAAAAAAAAPAAgAAAAAAAAAAAAbAAgAAQAAAAAAAAAcAAgAAAAAAAAAAAAdAAgAAAAAAAAAAAAeAAgAAAAAAAAAAAAfAAgAAAAAAAAAAAAmAAgAAwAAAAAAAAAnAAgAAwAAAAAAAAArAAgAAQAAAAAAAAAsAAgAAQAAAAAAAAAtAAgAAAAAAAAAAAAuAAgAAAAAAAAAAAAvAAgAAAAAAAAAAAAwAAgAAQAAAAAAAAAxAAgAAQAAAAAAAAAzAAgAAQAAAAAAAAA0AAgAAQAAAAAAAAA1AAgAAwAAAAAAAAA2AAgAAwAAAAAAAAA3AAgAAAAAAAAAAAA4AAgAAAAAAAAAAAA5AAgAAAAAAAAAAAA6AAgAAwAAAAAAAAAKAAcAAAAAAAAAAAAOAAcAAAAAAAAAAAAPAAcAAAAAAAAAAAAQAAcAAAAAAAAAAAAcAAcABwAAAAAAAAAdAAcAAAAAAAAAAAAeAAcAAwAAAAAAAAAfAAcAAAAAAAAAAAAgAAcAAAAAAAAAAAAmAAcAAwAAAAAAAAAnAAcAAAAAAAAAAAAtAAcAAQAAAAAAAAAuAAcAAQAAAAAAAAAvAAcAAQAAAAAAAAA1AAcAAAAAAAAAAAA2AAcAAAAAAAAAAAA3AAcAAAAAAAAAAAA4AAcAAAAAAAAAAAA5AAcAAAAAAAAAAAA6AAcAAwAAAAAAAAD//wYAAAAAAAAAAAAAAAYAAAAAAAAAAAABAAYAAAAAAAAAAAACAAYAAAAAAAAAAAADAAYABgAAAAAAAAAEAAYAAAAAAAAAAAAKAAYAAAAAAAAAAAAOAAYAAQAAAAAAAAAPAAYAAAAAAAAAAAAQAAYAAAAAAAAAAAAdAAYAAQAAAAAAAAAeAAYAAAAAAAAAAAAfAAYAAAAAAAAAAAAgAAYABwAAAAAAAAAmAAYAAwAAAAAAAAAnAAYAAAAAAAAAAAA0AAYAAAAAAAAAAAA1AAYAAAAAAAAAAAA2AAYAAAAAAAAAAAA3AAYAAAAAAAAAAAA4AAYAAAAAAAAAAAA5AAYAAAAAAAAAAAA6AAYAAwAAAAAAAAA7AAYAAAAAAAAAAAA8AAYAAAAAAAAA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")
+tile_set = ExtResource("3_v8pws")
+
+[node name="Platforms" type="Node2D" parent="." unique_id=859967675]
+
+[node name="MovingPlatform" parent="Platforms" unique_id=1845021125 instance=ExtResource("4_rscm6")]
+position = Vector2(1186, 808)
+travel = Vector2(0, -800)
+
+[node name="MovingPlatform2" parent="Platforms" unique_id=1301817127 instance=ExtResource("4_rscm6")]
+position = Vector2(4206, 800)
+travel = Vector2(0, -1000)
+
+[node name="MovingPlatform3" parent="Platforms" unique_id=1650967963 instance=ExtResource("4_rscm6")]
+position = Vector2(136, 408)
+
+[node name="Pieces" type="Node2D" parent="." unique_id=1142471877]
+
+[node name="PuzzlePiece" parent="Pieces" unique_id=2102996277 instance=ExtResource("5_wom8k")]
+position = Vector2(349, 210.99998)
+
+[node name="PuzzlePiece2" parent="Pieces" unique_id=93641506 instance=ExtResource("5_wom8k")]
+position = Vector2(1358, -270)
+
+[node name="Sprite" parent="Pieces/PuzzlePiece2" index="0" unique_id=803720360]
+texture = ExtResource("6_wa552")
+
+[node name="PuzzlePiece3" parent="Pieces" unique_id=2028767518 instance=ExtResource("5_wom8k")]
+position = Vector2(3941, -283)
+
+[node name="Sprite" parent="Pieces/PuzzlePiece3" index="0" unique_id=803720360]
+texture = ExtResource("7_v0i6o")
+
+[node name="PuzzlePiece4" parent="Pieces" unique_id=1022259184 instance=ExtResource("5_wom8k")]
+position = Vector2(2054, 333)
+
+[node name="Sprite" parent="Pieces/PuzzlePiece4" index="0" unique_id=803720360]
+texture = ExtResource("8_bamb7")
+
+[node name="PuzzlePiece5" parent="Pieces" unique_id=458141134 instance=ExtResource("5_wom8k")]
+position = Vector2(1451, 487)
+
+[node name="Sprite" parent="Pieces/PuzzlePiece5" index="0" unique_id=803720360]
+texture = ExtResource("9_8jqp6")
+
+[node name="PuzzlePiece6" parent="Pieces" unique_id=501230127 instance=ExtResource("5_wom8k")]
+position = Vector2(4963, 506)
+
+[node name="Sprite" parent="Pieces/PuzzlePiece6" index="0" unique_id=803720360]
+texture = ExtResource("10_jscgt")
+
+[node name="PuzzlePiece7" parent="Pieces" unique_id=1422908599 instance=ExtResource("5_wom8k")]
+position = Vector2(5273, 812)
+
+[node name="Sprite" parent="Pieces/PuzzlePiece7" index="0" unique_id=803720360]
+texture = ExtResource("11_0bysi")
+
+[node name="PuzzlePiece8" parent="Pieces" unique_id=505572458 instance=ExtResource("5_wom8k")]
+position = Vector2(4047, 910.99994)
+
+[node name="Sprite" parent="Pieces/PuzzlePiece8" index="0" unique_id=803720360]
+texture = ExtResource("12_y0ove")
+
+[node name="PuzzlePiece9" parent="Pieces" unique_id=1545179119 instance=ExtResource("5_wom8k")]
+position = Vector2(2746, 812)
+
+[node name="Sprite" parent="Pieces/PuzzlePiece9" index="0" unique_id=803720360]
+texture = ExtResource("13_awarj")
+
+[node name="Enemies" type="Node2D" parent="." unique_id=498745292]
+
+[node name="Bontet" parent="Enemies" unique_id=1323570342 instance=ExtResource("14_uuj1x")]
+position = Vector2(2451, 530)
+travel = Vector2(0, -500)
+speed = 200.0
+
+[node name="Bontet2" parent="Enemies" unique_id=329160344 instance=ExtResource("14_uuj1x")]
+position = Vector2(2051, 306)
+travel = Vector2(0, -153)
+
+[node name="Bontet3" parent="Enemies" unique_id=1714114859 instance=ExtResource("14_uuj1x")]
+position = Vector2(250, 403.00003)
+travel = Vector2(153, 0)
+
+[node name="Bontet4" parent="Enemies" unique_id=1938368944 instance=ExtResource("14_uuj1x")]
+position = Vector2(4525, 706)
+travel = Vector2(270, 0)
+
+[node name="Bontet5" parent="Enemies" unique_id=1410064456 instance=ExtResource("14_uuj1x")]
+position = Vector2(3025, 511)
+travel = Vector2(135, 0)
+
+[node name="DeathPit" type="Area2D" parent="." unique_id=86514465]
+position = Vector2(138.032, 1697.519)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DeathPit" unique_id=132337827]
+shape = SubResource("RectangleShape2D_ac6pt")
+
+[node name="BossArea" type="Node2D" parent="." unique_id=1151300539]
+position = Vector2(250, 403.00003)
+script = ExtResource("15_3x5jj")
+die_sound = ExtResource("16_75ls7")
+
+[node name="MagicCircle" type="Area2D" parent="BossArea" unique_id=1110162631]
+position = Vector2(5199.5996, 161.19998)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BossArea/MagicCircle" unique_id=1731151975]
+shape = SubResource("RectangleShape2D_5vesh")
+
+[node name="Glow" type="Polygon2D" parent="BossArea/MagicCircle" unique_id=1978285531]
+polygon = PackedVector2Array(40, 0, 39.318516, 5.176381, 37.320507, 10, 34.142136, 14.142136, 30, 17.320507, 25.17638, 19.318516, 20, 20, -25.17638, 19.318516, -30, 17.320507, -34.142136, 14.142136, -37.320507, 10, -39.318516, 5.176381, -40, 2.4492936e-15, -39.318516, -5.176381, -37.320507, -10, -34.142136, -14.142136, -30, -17.320507, -25.17638, -19.318516, -20, -20, 25.17638, -19.318516, 30, -17.320507, 34.142136, -14.142136, 37.320507, -10, 39.318516, -5.176381, 40, -4.898587e-15)
+
+[node name="Fire" type="AnimatedSprite2D" parent="BossArea" unique_id=606817274]
+visible = false
+position = Vector2(5479.2, 8.799957)
+scale = Vector2(0.4, 0.4)
+sprite_frames = SubResource("SpriteFrames_y1m3s")
+animation = &"burn"
+autoplay = "burn"
+
+[node name="Boss" type="AnimatedSprite2D" parent="BossArea" unique_id=1524626111]
+z_index = 1
+position = Vector2(5486, 23.599945)
+scale = Vector2(0.2, 0.2)
+sprite_frames = SubResource("SpriteFrames_dpqbu")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="SpellBubble" type="AnimatedSprite2D" parent="BossArea" unique_id=501474806]
+visible = false
+position = Vector2(5321.6, 20.799957)
+scale = Vector2(0.4, 0.4)
+sprite_frames = SubResource("SpriteFrames_6krs4")
+animation = &"cast"
+autoplay = "cast"
+
+[node name="Barrier" type="StaticBody2D" parent="BossArea" unique_id=1249180176]
+position = Vector2(5340, 100)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BossArea/Barrier" unique_id=1879104108]
+position = Vector2(0, -392.4903)
+shape = SubResource("RectangleShape2D_ucjku")
+
+[node name="Portal" type="Area2D" parent="." unique_id=2006769988]
+z_index = 1
+position = Vector2(6106, 437.4)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Sprite" type="Sprite2D" parent="Portal" unique_id=197677857]
+scale = Vector2(2.084, 2.084)
+texture = ExtResource("33_gdkps")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Portal" unique_id=1681048457]
+position = Vector2(2.5043485, 58.008335)
+shape = SubResource("RectangleShape2D_jjkyn")
+
+[node name="Player" parent="." unique_id=315131386 instance=ExtResource("34_fgw8e")]
+position = Vector2(-783, -25)
+
+[node name="HUD" parent="." unique_id=812756603 instance=ExtResource("35_uvb5a")]
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=101259011]
+process_mode = 3
+stream = ExtResource("36_asvak")
+autoplay = true
+
+[connection signal="body_entered" from="DeathPit" to="." method="_on_death_pit_body_entered"]
+[connection signal="body_entered" from="BossArea/MagicCircle" to="BossArea" method="_on_magic_circle_body_entered"]
+[connection signal="body_exited" from="BossArea/MagicCircle" to="BossArea" method="_on_magic_circle_body_exited"]
+[connection signal="body_entered" from="Portal" to="." method="_on_portal_body_entered"]
+
+[editable path="Pieces/PuzzlePiece"]
+[editable path="Pieces/PuzzlePiece2"]
+[editable path="Pieces/PuzzlePiece3"]
+[editable path="Pieces/PuzzlePiece4"]
+[editable path="Pieces/PuzzlePiece5"]
+[editable path="Pieces/PuzzlePiece6"]
+[editable path="Pieces/PuzzlePiece7"]
+[editable path="Pieces/PuzzlePiece8"]
+[editable path="Pieces/PuzzlePiece9"]

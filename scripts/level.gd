@@ -1,0 +1,65 @@
+class_name Level
+extends Node2D
+
+const TOTAL_PIECES := 9
+const MAIN_MENU := "res://scenes/main_menu.tscn"
+
+## Leave empty on the last level.
+@export_file("*.tscn") var next_level := ""
+
+@onready var hud: Hud = $HUD
+@onready var player: Player = $Player
+
+var pieces := 0
+
+
+func _ready() -> void:
+	player.health_changed.connect(hud.set_health)
+	player.died.connect(_show_screen.bind(hud.death_screen))
+	hud.death_screen.chosen.connect(_on_death_choice)
+	hud.win_screen.chosen.connect(_on_win_choice)
+	hud.set_pieces(pieces, TOTAL_PIECES)
+
+
+func collect_piece() -> void:
+	pieces = mini(pieces + 1, TOTAL_PIECES)
+	hud.set_pieces(pieces, TOTAL_PIECES)
+
+
+func has_all_pieces() -> bool:
+	return pieces >= TOTAL_PIECES
+
+
+func play_sfx(stream: AudioStream) -> void:
+	var sfx := AudioStreamPlayer.new()
+	sfx.stream = stream
+	sfx.finished.connect(sfx.queue_free)
+	add_child(sfx)
+	sfx.play()
+
+
+func _show_screen(screen: ChoiceScreen) -> void:
+	get_tree().paused = true
+	screen.open()
+
+
+func _go_to(scene: String) -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(scene)
+
+
+func _on_death_pit_body_entered(body: Node2D) -> void:
+	(body as Player).die()
+
+
+func _on_portal_body_entered(body: Node2D) -> void:
+	if not (body as Player).is_dead:
+		_show_screen(hud.win_screen)
+
+
+func _on_death_choice(first: bool) -> void:
+	_go_to(scene_file_path if first else MAIN_MENU)
+
+
+func _on_win_choice(quit: bool) -> void:
+	_go_to(MAIN_MENU if quit or next_level.is_empty() else next_level)

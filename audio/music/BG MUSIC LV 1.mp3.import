@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c2irbrhypfiio"
+path="res://.godot/imported/BG MUSIC LV 1.mp3-cbc3dbd76599e5cfacf597f791620a24.mp3str"
+
+[deps]
+
+source_file="res://audio/music/BG MUSIC LV 1.mp3"
+dest_files=["res://.godot/imported/BG MUSIC LV 1.mp3-cbc3dbd76599e5cfacf597f791620a24.mp3str"]
+
+[params]
+
+loop=true
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
