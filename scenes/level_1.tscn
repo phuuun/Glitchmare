@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="SpriteFrames" path="res://sprites/enemies/kunti/kunti_sheet.tres" id="97_boss"]
 [ext_resource type="AudioStream" path="res://audio/sfx/forest.ogg" id="98_ambience"]
 [ext_resource type="Script" path="res://scripts/lantern.gd" id="99_lantern"]
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_q0ron"]
@@ -33,11 +34,6 @@
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="23_n50md"]
 [ext_resource type="Texture2D" path="res://sprites/hazards/api/api 7.png" id="23_yfehg"]
 [ext_resource type="Texture2D" path="res://sprites/hazards/api/api 8.png" id="24_48b18"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/kunti/die/kunti die_1.png" id="25_88rua"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/kunti/die/kunti die_2.png" id="26_4ila6"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/kunti/idle/kunti idle_2.png" id="27_lvvyj"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/kunti/idle/kunti idle_1.png" id="28_iwav6"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/kunti/idle/kunti idle_3.png" id="29_n50md"]
 [ext_resource type="Texture2D" path="res://sprites/player/enchanting/enchanting 1_kanan.png" id="30_mteb0"]
 [ext_resource type="Texture2D" path="res://sprites/player/enchanting/enchanting 2_kanan.png" id="31_7dh7s"]
 [ext_resource type="Texture2D" path="res://sprites/player/enchanting/enchanting 3_kanan.png" id="32_ymcg8"]
@@ -123,54 +119,6 @@ animations = [{
 }],
 "loop": 1,
 "name": &"burn",
-"speed": 1.0
-}]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_5gq73"]
-atlas = ExtResource("25_88rua")
-region = Rect2(0, 23, 351, 879)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_uuude"]
-atlas = ExtResource("26_4ila6")
-region = Rect2(6, 0, 878, 338)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_f7q5x"]
-atlas = ExtResource("27_lvvyj")
-region = Rect2(17, 24, 178, 878)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_d61pb"]
-atlas = ExtResource("28_iwav6")
-region = Rect2(19, 18, 342, 877)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_p48aj"]
-atlas = ExtResource("29_n50md")
-region = Rect2(6, 35, 355, 879)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_dpqbu"]
-animations = [{
-"frames": [{
-"duration": 0.167,
-"texture": SubResource("AtlasTexture_5gq73")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_uuude")
-}],
-"loop": 0,
-"name": &"die",
-"speed": 1.0
-}, {
-"frames": [{
-"duration": 5.333,
-"texture": SubResource("AtlasTexture_f7q5x")
-}, {
-"duration": 2.15,
-"texture": SubResource("AtlasTexture_d61pb")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_p48aj")
-}],
-"loop": 1,
-"name": &"idle",
 "speed": 1.0
 }]
 
@@ -481,17 +429,18 @@ amount = 0.3
 [node name="Boss" type="AnimatedSprite2D" parent="BossArea" unique_id=1524626111]
 z_index = 1
 position = Vector2(5486, 23.599945)
-scale = Vector2(0.2, 0.2)
-sprite_frames = SubResource("SpriteFrames_dpqbu")
+scale = Vector2(2.056, 2.056)
+sprite_frames = ExtResource("97_boss")
 animation = &"idle"
 autoplay = "idle"
+offset = Vector2(0, 9)
 
 [node name="Glow" type="PointLight2D" parent="BossArea/Boss" unique_id=1361332475]
 color = Color(0.6, 0.5, 1, 1)
 energy = 0.35
 range_layer_min = -14
 texture = ExtResource("3_yfehg")
-texture_scale = 5.859375
+texture_scale = 0.57
 height = 70.0
 script = ExtResource("23_n50md")
 amount = 0.1

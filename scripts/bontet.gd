@@ -5,14 +5,17 @@ extends Area2D
 @export var speed := 100.0
 @export var bounce_speed := 1200.0
 
-@onready var sprite: Sprite2D = $Sprite
+@onready var sprite: AnimatedSprite2D = $Sprite
 @onready var _start := position
 
-const SQUASHED := preload("res://sprites/enemies/bontet/bontet_penyet.png")
 const STOMP_SOUND := preload("res://audio/sfx/KEGENCET.mp3")
 
 var is_squashed := false
 var _time := 0.0
+
+
+func _ready() -> void:
+	sprite.frame = randi() % 16  # so a group does not move in step
 
 
 func _physics_process(delta: float) -> void:
@@ -42,7 +45,7 @@ func _touch(player: Player) -> void:
 
 func _squash(player: Player) -> void:
 	is_squashed = true
-	sprite.texture = SQUASHED
+	sprite.play("squash")
 	player.bounce(bounce_speed)
 	player.camera.shake(0.4)
 	Burst.at(owner, global_position, Color(0.95, 0.95, 1.0), 18, 380.0)

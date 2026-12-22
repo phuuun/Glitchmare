@@ -383,6 +383,32 @@ func sounds() -> bool:
 	return true
 
 
+## Ghosts, bosses and platforms move, and a boss has burned away before it is removed.
+func animations() -> bool:
+	for path: String in [L1, L2]:
+		var level: Level = await open(path)
+		var boss: AnimatedSprite2D = level.get_node("BossArea/Boss")
+		var moving := [boss, level.get_node("Enemies").get_child(0).sprite, level.get_node("Platforms").get_child(0).get_node("Sprite")]
+		var before := moving.map(func(sprite: AnimatedSprite2D) -> int: return sprite.frame)
+		await frames(40)
+		for i in moving.size():
+			check(moving[i].is_playing() and moving[i].frame != before[i], "%s moves in %s" % [moving[i].get_path(), path])
+		boss.play("die")
+		await frames(178)  # boss_area.gd removes the boss after three seconds
+		var picture := boss.sprite_frames.get_frame_texture("die", boss.frame).get_image()
+		check(picture.is_invisible(), "the boss has burned away in " + path)
+	var lift: MovingPlatform = current_scene.get_node("Platforms").get_child(0)
+	var player: Player = current_scene.player
+	player.global_position = lift.global_position + Vector2(-17, -320)
+	player.velocity = Vector2.ZERO
+	var deepest := 0.0
+	for i in 60:
+		await physics_frame
+		deepest = maxf(deepest, lift.get_node("Sprite").position.y)
+	check(deepest > 3.0, "the platform gives way under a landing")
+	return true
+
+
 func pausing() -> bool:
 	var level: Level = await open(L1)
 	var menu: CanvasLayer = level.get_node("PauseMenu")

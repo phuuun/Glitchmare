@@ -1,5 +1,6 @@
 [gd_scene format=4]
 
+[ext_resource type="SpriteFrames" path="res://sprites/enemies/pocong/pocong_sheet.tres" id="97_boss"]
 [ext_resource type="AudioStream" path="res://audio/sfx/furnace.ogg" id="98_ambience"]
 [ext_resource type="Script" path="res://scripts/lantern.gd" id="99_lantern"]
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_bbkd8"]
@@ -8,7 +9,7 @@
 [ext_resource type="TileSet" path="res://scenes/tiles.tres" id="3_y6uxt"]
 [ext_resource type="Texture2D" path="res://sprites/backgrounds/layers/level_2_1.png" id="4_i4lni"]
 [ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="4_r72fi"]
-[ext_resource type="Texture2D" path="res://sprites/platforms/platform_2/Platform_2.3.png" id="5_00rct"]
+[ext_resource type="SpriteFrames" path="res://sprites/platforms/platform_2/moving_2.tres" id="5_00rct"]
 [ext_resource type="Texture2D" path="res://sprites/backgrounds/layers/level_2_2.png" id="5_urkhs"]
 [ext_resource type="Texture2D" path="res://sprites/backgrounds/layers/level_2_3.png" id="6_0bcjp"]
 [ext_resource type="PackedScene" path="res://scenes/puzzle_piece.tscn" id="6_tv75f"]
@@ -37,13 +38,6 @@
 [ext_resource type="Texture2D" path="res://sprites/hazards/api/api 7.png" id="27_0bcjp"]
 [ext_resource type="Script" path="res://scripts/flicker_light.gd" id="27_jpfju"]
 [ext_resource type="Texture2D" path="res://sprites/hazards/api/api 8.png" id="28_yxtms"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/pocong/die/pocong die_2.png" id="29_bt3ed"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/pocong/die/pocong die_4.png" id="30_jpfju"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/pocong/idle/pocong idle_1.png" id="31_2wcyd"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/pocong/idle/pocong idle_2.png" id="32_017xt"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/pocong/idle/pocong idle_3.png" id="33_ukaxa"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/pocong/idle/pocong idle_4.png" id="34_bjb0b"]
-[ext_resource type="Texture2D" path="res://sprites/enemies/pocong/idle/pocong idle_5.png" id="35_rbite"]
 [ext_resource type="Texture2D" path="res://sprites/player/enchanting/enchanting 1_kanan.png" id="36_egb33"]
 [ext_resource type="Texture2D" path="res://sprites/player/enchanting/enchanting 2_kanan.png" id="37_1h7x3"]
 [ext_resource type="Texture2D" path="res://sprites/player/enchanting/enchanting 3_kanan.png" id="38_jekav"]
@@ -140,74 +134,6 @@ animations = [{
 }],
 "loop": 1,
 "name": &"burn",
-"speed": 1.0
-}]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_sa6j2"]
-atlas = ExtResource("29_bt3ed")
-region = Rect2(25, 19, 324, 1046)
-margin = Rect2(63, 17, 236, 74)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_wftll"]
-atlas = ExtResource("30_jpfju")
-region = Rect2(15, 18, 1019, 282)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_woe84"]
-atlas = ExtResource("31_2wcyd")
-region = Rect2(19, 31, 262, 1003)
-margin = Rect2(154, 60, 298, 117)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_q4ls1"]
-atlas = ExtResource("32_017xt")
-region = Rect2(17, 20, 324, 1042)
-margin = Rect2(63, 21, 236, 78)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_dqjr8"]
-atlas = ExtResource("33_ukaxa")
-region = Rect2(18, 24, 263, 1003)
-margin = Rect2(153, 60, 297, 117)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_fn5jj"]
-atlas = ExtResource("34_bjb0b")
-region = Rect2(13, 24, 344, 1023)
-margin = Rect2(153, 40, 216, 97)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_hkd3n"]
-atlas = ExtResource("35_rbite")
-region = Rect2(21, 24, 263, 1003)
-margin = Rect2(153, 60, 297, 117)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_ci4bi"]
-animations = [{
-"frames": [{
-"duration": 0.25,
-"texture": SubResource("AtlasTexture_sa6j2")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_wftll")
-}],
-"loop": 0,
-"name": &"die",
-"speed": 1.0
-}, {
-"frames": [{
-"duration": 0.333,
-"texture": SubResource("AtlasTexture_woe84")
-}, {
-"duration": 0.333,
-"texture": SubResource("AtlasTexture_q4ls1")
-}, {
-"duration": 0.333,
-"texture": SubResource("AtlasTexture_dqjr8")
-}, {
-"duration": 0.333,
-"texture": SubResource("AtlasTexture_fn5jj")
-}, {
-"duration": 0.333,
-"texture": SubResource("AtlasTexture_hkd3n")
-}],
-"loop": 1,
-"name": &"idle",
 "speed": 1.0
 }]
 
@@ -388,7 +314,7 @@ position = Vector2(9418, 602)
 travel = Vector2(0, -1200)
 
 [node name="Sprite" parent="Platforms/MovingPlatform" index="0" unique_id=456504049]
-texture = ExtResource("5_00rct")
+sprite_frames = ExtResource("5_00rct")
 
 [node name="MovingPlatform2" parent="Platforms" unique_id=1217121441 instance=ExtResource("4_r72fi")]
 position = Vector2(11797, 114)
@@ -396,7 +322,7 @@ travel = Vector2(0, -450)
 speed = 100.0
 
 [node name="Sprite" parent="Platforms/MovingPlatform2" index="0" unique_id=456504049]
-texture = ExtResource("5_00rct")
+sprite_frames = ExtResource("5_00rct")
 
 [node name="MovingPlatform3" parent="Platforms" unique_id=537425083 instance=ExtResource("4_r72fi")]
 position = Vector2(11695.4, 114)
@@ -404,14 +330,14 @@ travel = Vector2(0, -450)
 speed = 100.0
 
 [node name="Sprite" parent="Platforms/MovingPlatform3" index="0" unique_id=456504049]
-texture = ExtResource("5_00rct")
+sprite_frames = ExtResource("5_00rct")
 
 [node name="MovingPlatform4" parent="Platforms" unique_id=878121298 instance=ExtResource("4_r72fi")]
 position = Vector2(3572, 163)
 travel = Vector2(0, -800)
 
 [node name="Sprite" parent="Platforms/MovingPlatform4" index="0" unique_id=456504049]
-texture = ExtResource("5_00rct")
+sprite_frames = ExtResource("5_00rct")
 
 [node name="MovingPlatform5" parent="Platforms" unique_id=1547061110 instance=ExtResource("4_r72fi")]
 position = Vector2(10669, 605)
@@ -419,7 +345,7 @@ travel = Vector2(0, -450)
 speed = 100.0
 
 [node name="Sprite" parent="Platforms/MovingPlatform5" index="0" unique_id=456504049]
-texture = ExtResource("5_00rct")
+sprite_frames = ExtResource("5_00rct")
 
 [node name="Pieces" type="Node2D" parent="." unique_id=663926383]
 
@@ -605,9 +531,9 @@ amount = 0.3
 
 [node name="Boss" type="AnimatedSprite2D" parent="BossArea" unique_id=1987457405]
 z_index = 1
-position = Vector2(5541.5996, 13.599976)
-scale = Vector2(0.2, 0.2)
-sprite_frames = SubResource("SpriteFrames_ci4bi")
+position = Vector2(5541.5996, 49.7)
+scale = Vector2(2.026, 2.026)
+sprite_frames = ExtResource("97_boss")
 animation = &"idle"
 autoplay = "idle"
 
@@ -616,7 +542,7 @@ color = Color(0.6, 0.5, 1, 1)
 energy = 0.35
 range_layer_min = -14
 texture = ExtResource("3_7i8ch")
-texture_scale = 5.859375
+texture_scale = 0.5784
 height = 70.0
 script = ExtResource("27_jpfju")
 amount = 0.1

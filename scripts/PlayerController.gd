@@ -79,6 +79,9 @@ func _physics_process(delta: float) -> void:
 		_squash(Vector2(1.2, 0.8))
 		_dust(10)
 		_level.play_sfx(LAND_SOUND, 0.08, clampf(fall_speed / 1900.0, 0.35, 1.0))
+		var ground := get_last_slide_collision().get_collider() as MovingPlatform
+		if ground:
+			ground.dip()
 		if fall_speed > 1900.0:
 			camera.shake(0.35)
 	if not is_dead:
