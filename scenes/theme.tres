@@ -1,0 +1,80 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="FontFile" path="res://fonts/BoldPixels.ttf" id="1_nx7ni"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jm5n4"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.12, 0.17, 0.22, 0)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.85, 0.45, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w4svv"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.12, 0.17, 0.22, 0.95)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.85, 0.45, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4gw00"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.04, 0.06, 0.1, 0.78)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.36, 0.55, 0.58, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7gp8n"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.3, 0.24, 0.1, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.85, 0.45, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h6lw8"]
+content_margin_left = 16.0
+content_margin_top = 16.0
+content_margin_right = 16.0
+content_margin_bottom = 16.0
+bg_color = Color(0.04, 0.06, 0.1, 0.78)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.36, 0.55, 0.58, 1)
+anti_aliasing = false
+
+[resource]
+default_font = ExtResource("1_nx7ni")
+default_font_size = 32
+Button/colors/font_focus_color = Color(1, 0.85, 0.45, 1)
+Button/colors/font_hover_color = Color(1, 0.85, 0.45, 1)
+Button/styles/focus = SubResource("StyleBoxFlat_jm5n4")
+Button/styles/hover = SubResource("StyleBoxFlat_w4svv")
+Button/styles/normal = SubResource("StyleBoxFlat_4gw00")
+Button/styles/pressed = SubResource("StyleBoxFlat_7gp8n")
+Label/colors/font_color = Color(0.92, 0.96, 0.92, 1)
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_h6lw8")

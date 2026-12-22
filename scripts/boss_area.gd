@@ -35,10 +35,12 @@ func _cast_spell(player: Player) -> void:
 	spell_bubble.hide()
 
 	fire.show()
+	player.camera.shake(0.7)
 	level.play_sfx(FIRE_SOUND)
 	await _wait(0.5)
 
 	boss.play("die")
+	player.camera.shake(1.0)
 	level.play_sfx(die_sound)
 	await _wait(1.0)
 
@@ -56,8 +58,10 @@ func _wait(seconds: float) -> void:
 
 func _on_magic_circle_body_entered(body: Node2D) -> void:
 	_player = body as Player
+	_player.camera.focus(true)
 
 
-func _on_magic_circle_body_exited(_body: Node2D) -> void:
+func _on_magic_circle_body_exited(body: Node2D) -> void:
+	(body as Player).camera.focus(false)
 	_player = null
 	level.hud.set_prompt("")

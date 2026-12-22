@@ -26,6 +26,12 @@
 [ext_resource type="Texture2D" path="res://sprites/player/walk/walk_4 kanan.png" id="24_u2ulf"]
 [ext_resource type="Texture2D" path="res://sprites/player/walk/walk_6 kanan.png" id="25_6e8lb"]
 [ext_resource type="Texture2D" path="res://sprites/player/walk/walk_7 kanan.png" id="26_2gdjj"]
+[ext_resource type="Script" path="res://scripts/game_camera.gd" id="27_dt7fs"]
+[ext_resource type="Texture2D" path="res://scenes/light.tres" id="28_wqfne"]
+[ext_resource type="Script" path="res://scripts/flicker_light.gd" id="29_wnwbv"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_gl8cc"]
+light_mode = 1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_sc3ue"]
 atlas = ExtResource("2_31cv2")
@@ -263,6 +269,7 @@ platform_on_leave = 2
 script = ExtResource("1_ujl30")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1252385602]
+material = SubResource("CanvasItemMaterial_gl8cc")
 scale = Vector2(0.3, 0.3)
 sprite_frames = SubResource("SpriteFrames_1da1t")
 animation = &"idle"
@@ -276,3 +283,19 @@ zoom = Vector2(2, 2)
 process_callback = 0
 position_smoothing_enabled = true
 position_smoothing_speed = 4.6
+script = ExtResource("27_dt7fs")
+
+[node name="Lantern" type="PointLight2D" parent="." unique_id=1727627516]
+position = Vector2(20, 0)
+color = Color(1, 0.82, 0.55, 1)
+energy = 1.5
+range_layer_min = -14
+shadow_enabled = true
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_filter = 1
+shadow_filter_smooth = 3.0
+texture = ExtResource("28_wqfne")
+texture_scale = 2.5390625
+height = 70.0
+script = ExtResource("29_wnwbv")
+amount = 0.05

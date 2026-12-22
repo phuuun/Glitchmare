@@ -19,6 +19,8 @@ var _first := true
 func open() -> void:
 	_select(start_on_first)
 	show()
+	modulate.a = 0.0
+	create_tween().tween_property(self, "modulate:a", 1.0, 0.3)
 
 
 func _select(first: bool) -> void:

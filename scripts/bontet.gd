@@ -44,6 +44,9 @@ func _squash(player: Player) -> void:
 	is_squashed = true
 	sprite.texture = SQUASHED
 	player.bounce(bounce_speed)
+	player.camera.shake(0.4)
+	Burst.at(owner, global_position, Color(0.95, 0.95, 1.0), 18, 380.0)
+	$Glow.hide()
 	(owner as Level).play_sfx(STOMP_SOUND)
 	await get_tree().create_timer(0.3, false).timeout
 	queue_free()

@@ -7,6 +7,9 @@ const MAIN_MENU := "res://scenes/main_menu.tscn"
 ## Leave empty on the last level.
 @export_file("*.tscn") var next_level := ""
 
+## How dark the world is where no light reaches.
+@export var ambient := Color(0.5, 0.58, 0.72)
+
 @onready var hud: Hud = $HUD
 @onready var player: Player = $Player
 
@@ -14,11 +17,18 @@ var pieces := 0
 
 
 func _ready() -> void:
-	player.health_changed.connect(hud.set_health)
+	player.health_changed.connect(_on_health_changed)
 	player.died.connect(_show_screen.bind(hud.death_screen))
 	hud.death_screen.chosen.connect(_on_death_choice)
 	hud.win_screen.chosen.connect(_on_win_choice)
 	hud.set_pieces(pieces, TOTAL_PIECES)
+
+
+func _on_health_changed(health: int) -> void:
+	hud.set_health(health)
+	player.camera.shake(0.8)
+	var look: ShaderMaterial = $Screen/Look.material
+	create_tween().tween_method(func(value: float) -> void: look.set_shader_parameter("glitch", value), 1.0, 0.0, 0.45)
 
 
 func collect_piece() -> void:
@@ -44,8 +54,7 @@ func _show_screen(screen: ChoiceScreen) -> void:
 
 
 func _go_to(scene: String) -> void:
-	get_tree().paused = false
-	get_tree().change_scene_to_file(scene)
+	Fade.to(scene)
 
 
 func _on_death_pit_body_entered(body: Node2D) -> void:

@@ -1,13 +1,19 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_bbkd8"]
-[ext_resource type="Texture2D" path="res://sprites/backgrounds/background 2.png" id="2_kqn1b"]
+[ext_resource type="Script" path="res://scripts/backdrop.gd" id="2_fw1tk"]
+[ext_resource type="Texture2D" path="res://scenes/light.tres" id="3_7i8ch"]
 [ext_resource type="TileSet" path="res://scenes/tiles.tres" id="3_y6uxt"]
+[ext_resource type="Texture2D" path="res://sprites/backgrounds/layers/level_2_1.png" id="4_i4lni"]
 [ext_resource type="PackedScene" path="res://scenes/moving_platform.tscn" id="4_r72fi"]
 [ext_resource type="Texture2D" path="res://sprites/platforms/platform_2/Platform_2.3.png" id="5_00rct"]
+[ext_resource type="Texture2D" path="res://sprites/backgrounds/layers/level_2_2.png" id="5_urkhs"]
+[ext_resource type="Texture2D" path="res://sprites/backgrounds/layers/level_2_3.png" id="6_0bcjp"]
 [ext_resource type="PackedScene" path="res://scenes/puzzle_piece.tscn" id="6_tv75f"]
 [ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_5.png" id="7_0qg6v"]
+[ext_resource type="Shader" path="res://shaders/fog.gdshader" id="7_yxtms"]
 [ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_3.png" id="8_osflp"]
+[ext_resource type="Script" path="res://scripts/depth.gd" id="9_bt3ed"]
 [ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_4.png" id="9_ngxfi"]
 [ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_9.png" id="10_kq2c3"]
 [ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_7.png" id="11_v8uj3"]
@@ -27,6 +33,7 @@
 [ext_resource type="Texture2D" path="res://sprites/hazards/api/api 5.png" id="25_i4lni"]
 [ext_resource type="Texture2D" path="res://sprites/hazards/api/api 6.png" id="26_urkhs"]
 [ext_resource type="Texture2D" path="res://sprites/hazards/api/api 7.png" id="27_0bcjp"]
+[ext_resource type="Script" path="res://scripts/flicker_light.gd" id="27_jpfju"]
 [ext_resource type="Texture2D" path="res://sprites/hazards/api/api 8.png" id="28_yxtms"]
 [ext_resource type="Texture2D" path="res://sprites/enemies/pocong/die/pocong die_2.png" id="29_bt3ed"]
 [ext_resource type="Texture2D" path="res://sprites/enemies/pocong/die/pocong die_4.png" id="30_jpfju"]
@@ -43,10 +50,58 @@
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="41_01aa8"]
 [ext_resource type="Texture2D" path="res://sprites/ui/game_over/you win high res/Udh_Menang_Selamanya 3.png" id="42_0h80i"]
 [ext_resource type="AudioStream" path="res://audio/music/BG MUSIC LV 2.mp3" id="43_cjk1e"]
+[ext_resource type="Shader" path="res://shaders/sway.gdshader" id="47_2wcyd"]
+[ext_resource type="Texture2D" path="res://sprites/decor/grass_2_2.png" id="48_017xt"]
+[ext_resource type="Texture2D" path="res://sprites/decor/skull.png" id="49_ukaxa"]
+[ext_resource type="Texture2D" path="res://sprites/decor/vine_2_1.png" id="50_bjb0b"]
+[ext_resource type="Texture2D" path="res://sprites/decor/vine_2_0.png" id="51_rbite"]
+[ext_resource type="Texture2D" path="res://sprites/decor/grass_2_0.png" id="52_egb33"]
+[ext_resource type="Texture2D" path="res://sprites/decor/grass_2_1.png" id="53_1h7x3"]
+[ext_resource type="Texture2D" path="res://sprites/decor/vine_2_2.png" id="54_jekav"]
+[ext_resource type="Texture2D" path="res://sprites/decor/dead_bush.png" id="55_qs8wu"]
+[ext_resource type="Texture2D" path="res://sprites/decor/grave_cross.png" id="56_2h4mn"]
+[ext_resource type="Texture2D" path="res://sprites/decor/candles.png" id="57_01aa8"]
+[ext_resource type="Texture2D" path="res://sprites/decor/lantern.png" id="58_0h80i"]
+[ext_resource type="Texture2D" path="res://sprites/decor/grave_stone.png" id="59_cjk1e"]
+[ext_resource type="Shader" path="res://shaders/screen.gdshader" id="64_1fb61"]
+[ext_resource type="PackedScene" path="res://scenes/pause_menu.tscn" id="65_e2yjn"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1fb61"]
-atlas = ExtResource("2_kqn1b")
-region = Rect2(0, 0, 2518, 716)
+[sub_resource type="Gradient" id="Gradient_v6eub"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.11372549, 0.06666667, 0.2, 1, 0.47843137, 0.18431373, 0.30980393, 1, 0.9411765, 0.5411765, 0.29411766, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_uqvdg"]
+gradient = SubResource("Gradient_v6eub")
+width = 8
+height = 256
+fill_to = Vector2(0, 1)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_sa6j2"]
+blend_mode = 1
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_wftll"]
+frequency = 0.008
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_woe84"]
+noise = SubResource("FastNoiseLite_wftll")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_q4ls1"]
+shader = ExtResource("7_yxtms")
+shader_parameter/color = Color(0.95, 0.5, 0.45, 1)
+shader_parameter/noise = SubResource("NoiseTexture2D_woe84")
+shader_parameter/camera = null
+shader_parameter/amount = 0.5
+
+[sub_resource type="Gradient" id="Gradient_dqjr8"]
+colors = PackedColorArray(0.05, 0.02, 0.06, 0, 0.05, 0.02, 0.06, 0.9)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fn5jj"]
+gradient = SubResource("Gradient_dqjr8")
+width = 8
+height = 128
+fill_to = Vector2(0, 1)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_e2yjn"]
 size = Vector2(68960, 100)
@@ -183,51 +238,141 @@ size = Vector2(100, 1352.6285)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bhocr"]
 size = Vector2(75.97351, 186.98187)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hkd3n"]
+shader = ExtResource("47_2wcyd")
+shader_parameter/strength = null
+shader_parameter/hanging = null
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ci4bi"]
+shader = ExtResource("47_2wcyd")
+shader_parameter/strength = 14.0
+shader_parameter/hanging = true
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_8cmkp"]
+frequency = 0.008
+fractal_octaves = 4
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_dffsc"]
+noise = SubResource("FastNoiseLite_8cmkp")
+seamless = true
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8yf8e"]
+shader = ExtResource("7_yxtms")
+shader_parameter/color = Color(0.8, 0.45, 0.5, 1)
+shader_parameter/noise = SubResource("NoiseTexture2D_dffsc")
+shader_parameter/camera = null
+shader_parameter/amount = 0.13
+
+[sub_resource type="Gradient" id="Gradient_1pu3b"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 0.6, 0.3, 0, 1, 0.6, 0.3, 0.7, 1, 0.6, 0.3, 0.7, 1, 0.6, 0.3, 0)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_etecx"]
+resource_local_to_scene = true
+shader = ExtResource("64_1fb61")
+shader_parameter/glitch = null
+shader_parameter/shadows = Color(0.12, 0.03, 0.14, 1)
+shader_parameter/highlights = Color(1, 0.9, 0.8, 1)
+
 [node name="Level2" type="Node2D" unique_id=136077073]
 script = ExtResource("1_bbkd8")
+ambient = Color(0.95, 0.74, 0.8, 1)
 
-[node name="Sky" type="CanvasLayer" parent="." unique_id=1930524054]
-layer = -10
+[node name="Backdrop" type="CanvasLayer" parent="." unique_id=903695888 node_paths=PackedStringArray("fog")]
+layer = -30
+script = ExtResource("2_fw1tk")
+fog = NodePath("Fog")
 
-[node name="Color" type="ColorRect" parent="Sky" unique_id=1975357048]
+[node name="Sky" type="TextureRect" parent="Backdrop" unique_id=813741191]
+texture_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-color = Color(0.32941177, 0.41176474, 0.46274513, 1)
+texture = SubResource("GradientTexture2D_uqvdg")
+expand_mode = 1
 
-[node name="Background" type="Parallax2D" parent="." unique_id=1712688242]
-z_index = -11
-scroll_scale = Vector2(0.1, 1)
-scroll_offset = Vector2(450.9, 0)
-repeat_size = Vector2(3777, 0)
-repeat_times = 3
-
-[node name="Picture" type="Sprite2D" parent="Background" unique_id=350202531]
-position = Vector2(540, 0)
-scale = Vector2(1.5, 1.5)
-texture = SubResource("AtlasTexture_1fb61")
-
-[node name="Darkness" type="ColorRect" parent="." unique_id=169281214]
-z_index = -1
-offset_left = -15322.499
-offset_top = 519.5
-offset_right = 12082.499
-offset_bottom = 4740.5
+[node name="Moon" type="TextureRect" parent="Backdrop" unique_id=697571734]
+modulate = Color(1, 0.5, 0.3, 0.6)
+texture_filter = 2
+material = SubResource("CanvasItemMaterial_sa6j2")
+offset_left = 1050.0
+offset_top = -200.0
+offset_right = 2150.0
+offset_bottom = 900.0
 mouse_filter = 2
-color = Color(0.039215688, 0.054901965, 0.039215688, 1)
+texture = ExtResource("3_7i8ch")
+expand_mode = 1
 
-[node name="BackgroundTiles" type="TileMapLayer" parent="." unique_id=1180392822]
+[node name="Layer1" type="Sprite2D" parent="Backdrop" unique_id=590417311]
+modulate = Color(1.35, 0.8, 1.05, 1)
+texture_repeat = 2
+scale = Vector2(7, 7)
+texture = ExtResource("4_i4lni")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 280, 180)
+
+[node name="Layer2" type="Sprite2D" parent="Backdrop" unique_id=704941599]
+modulate = Color(0.95, 0.72, 1, 1)
+texture_repeat = 2
+scale = Vector2(7, 7)
+texture = ExtResource("5_urkhs")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 280, 180)
+
+[node name="Layer3" type="Sprite2D" parent="Backdrop" unique_id=1227632239]
+modulate = Color(1.15, 0.8, 1.1, 1)
+texture_repeat = 2
+scale = Vector2(7, 7)
+texture = ExtResource("6_0bcjp")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 280, 180)
+
+[node name="Fog" type="ColorRect" parent="Backdrop" unique_id=1150877138]
+material = SubResource("ShaderMaterial_q4ls1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="BackWall" type="CanvasLayer" parent="." unique_id=1730402668]
+layer = -12
+follow_viewport_enabled = true
+follow_viewport_scale = 0.89
+
+[node name="Ambient" type="CanvasModulate" parent="BackWall" unique_id=377470465]
+color = Color(0.9025, 0.703, 0.76, 1)
+
+[node name="Darkness" type="TextureRect" parent="BackWall" unique_id=949338549]
+texture_filter = 2
+offset_left = -15322.499
+offset_top = 369.5
+offset_right = 16677.5
+offset_bottom = 1469.5
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_fn5jj")
+expand_mode = 1
+
+[node name="BackgroundTiles" type="TileMapLayer" parent="BackWall" unique_id=1180392822]
 modulate = Color(0.4242118, 0.43176857, 0.5597484, 1)
 tile_map_data = PackedByteArray("AAAMAAwABQAAAAAAAAANAAwABQAAAAAAAAAOAAwABQAAAAAAAAAPAAwABQAAAAAAAAAQAAwABQAAAAAAAAALAAsABQAAAAAAAAAMAAsABQAAAAAAAAANAAsABQAAAAAAAAAOAAsABQAAAAAAAAAPAAsABQAAAAAAAAAKAAoABgAAAAAAAAALAAoABQAAAAAAAAAMAAoABQAAAAAAAAANAAoABQAAAAAAAAAOAAoABQAAAAAAAAAJAAkABQAAAAAAAAAKAAkAAgAAAAAAAAALAAkAAgAAAAAAAAAMAAkAAgAAAAAAAAANAAkABQAAAAAAAAAJAAgABQAAAAAAAAAKAAgAAgAAAAAAAAALAAgAAgAAAAAAAAAMAAgABQAAAAAAAAAJAAcABgAAAAAAAAAKAAcAAgAAAAAAAAALAAcAAgAAAAAAAAAMAAcABQAAAAAAAAANAAcABQAAAAAAAAAHAAYABQAAAAAAAAAIAAYABQAAAAAAAAAJAAYABQAAAAAAAAAKAAYABQAAAAAAAAALAAYABQAAAAAAAAAMAAYABQAAAAAAAAANAAYABQAAAAAAAAAOAAYABQAAAAAAAAAPAAYABQAAAAAAAAAQAAYABQAAAAAAAAARAAYABQAAAAAAAAAFAAUAAAAAAAAAAAAGAAUABQAAAAAAAAAHAAUABQAAAAAAAAAIAAUAAgAAAAAAAAAJAAUAAgAAAAAAAAAKAAUABQAAAAAAAAALAAUABQAAAAAAAAAMAAUAAgAAAAAAAAANAAUAAgAAAAAAAAAOAAUAAgAAAAAAAAAPAAUAAgAAAAAAAAAQAAUABQAAAAAAAAARAAUABQAAAAAAAAAFAAQABQAAAAAAAAAGAAQABQAAAAAAAAAHAAQAAgAAAAAAAAAIAAQAAgAAAAAAAAAJAAQAAgAAAAAAAAAKAAQABQAAAAAAAAALAAQABQAAAAAAAAAMAAQAAgAAAAAAAAANAAQABQAAAAAAAAAOAAQABQAAAAAAAAAPAAQAAgAAAAAAAAAQAAQAAgAAAAAAAAARAAQAAgAAAAAAAAASAAQABQAAAAAAAAATAAQABQAAAAAAAAAFAAMABQAAAAAAAAAGAAMABQAAAAAAAAAHAAMABQAAAAAAAAAIAAMAAgAAAAAAAAAJAAMAAgAAAAAAAAAKAAMAAgAAAAAAAAALAAMAAgAAAAAAAAAMAAMAAgAAAAAAAAANAAMABQAAAAAAAAAOAAMABQAAAAAAAAAPAAMABQAAAAAAAAAQAAMABQAAAAAAAAARAAMABQAAAAAAAAASAAMABQAAAAAAAAATAAMABQAAAAAAAAAxAAMAAgAAAAAAAAAyAAMAAgAAAAAAAAAzAAMAAgAAAAAAAAA0AAMAAgAAAAAAAAA1AAMAAgAAAAAAAAA2AAMAAgAAAAAAAAA3AAMAAgAAAAAAAAA4AAMAAgAAAAAAAAA5AAMAAgAAAAAAAAA6AAMAAgAAAAAAAAA7AAMAAgAAAAAAAAA8AAMAAgAAAAAAAAAIAAIABQAAAAAAAAAJAAIABQAAAAAAAAAKAAIABQAAAAAAAAALAAIABQAAAAAAAAAMAAIABQAAAAAAAAAxAAIAAgAAAAAAAAAyAAIAAgAAAAAAAAAzAAIAAgAAAAAAAAA0AAIAAgAAAAAAAAA1AAIAAgAAAAAAAAA2AAIABQAAAAAAAAA3AAIABQAAAAAAAAA4AAIABQAAAAAAAAA5AAIABQAAAAAAAAA6AAIAAgAAAAAAAAA7AAIAAgAAAAAAAAA8AAIABQAAAAAAAAA9AAIABQAAAAAAAAA+AAIABQAAAAAAAAA/AAIABQAAAAAAAAAwAAEAAgAAAAAAAAAxAAEAAgAAAAAAAAAyAAEAAgAAAAAAAAAzAAEAAgAAAAAAAAA0AAEAAgAAAAAAAAA1AAEACAAAAAAAAAA2AAEACAAAAAAAAAA3AAEACAAAAAAAAAA4AAEAAgAAAAAAAAA5AAEACAAAAAAAAAA6AAEACAAAAAAAAAA7AAEABQAAAAAAAAA8AAEABQAAAAAAAAA9AAEABQAAAAAAAAA+AAEAAgAAAAAAAAA/AAEABQAAAAAAAABAAAEABQAAAAAAAABBAAEABgAAAAAAAAAwAAAACAAAAAAAAAAxAAAAAgAAAAAAAAAyAAAAAgAAAAAAAAAzAAAACAAAAAAAAAA0AAAACAAAAAAAAAA1AAAACAAAAAAAAAA2AAAAAgAAAAAAAAA3AAAACAAAAAAAAAA4AAAACAAAAAAAAAA5AAAACAAAAAAAAAA6AAAACAAAAAAAAAA7AAAACAAAAAAAAAA8AAAAAgAAAAAAAAA9AAAAAgAAAAAAAAA+AAAABQAAAAAAAAA/AAAABQAAAAAAAABAAAAABQAAAAAAAABBAAAAAgAAAAAAAABCAAAAAgAAAAAAAAAwAP//CAAAAAAAAAAxAP//AgAAAAAAAAAyAP//AgAAAAAAAAAzAP//AgAAAAAAAAA0AP//CAAAAAAAAAA1AP//AgAAAAAAAAA2AP//AgAAAAAAAAA3AP//BQAAAAAAAAA4AP//BQAAAAAAAAA5AP//BQAAAAAAAAA6AP//AgAAAAAAAAA7AP//AgAAAAAAAAA8AP//AgAAAAAAAAA9AP//AgAAAAAAAAA+AP//AgAAAAAAAAA/AP//AgAAAAAAAABAAP//AgAAAAAAAABBAP//AgAAAAAAAABCAP//AgAAAAAAAABDAP//AgAAAAAAAABEAP//AgAAAAAAAAAwAP7/AgAAAAAAAAAxAP7/AgAAAAAAAAAyAP7/AgAAAAAAAAAzAP7/AgAAAAAAAAA0AP7/AgAAAAAAAAA1AP7/AgAAAAAAAAA2AP7/AgAAAAAAAAA3AP7/AgAAAAAAAAA4AP7/AgAAAAAAAAA5AP7/AgAAAAAAAAA6AP7/AgAAAAAAAAA7AP7/AgAAAAAAAAA8AP7/AgAAAAAAAAA9AP7/AgAAAAAAAAA+AP7/AgAAAAAAAAA/AP7/AgAAAAAAAABAAP7/AgAAAAAAAABBAP7/AgAAAAAAAABCAP7/AgAAAAAAAABDAP7/AgAAAAAAAABEAP7/AgAAAAAAAABFAP7/AgAAAAAAAABrAP7/BQAAAAAAAABsAP7/BQAAAAAAAABtAP7/BQAAAAAAAABuAP7/BQAAAAAAAABvAP7/BQAAAAAAAABwAP7/CAAAAAAAAAAwAP3/AgAAAAAAAAAxAP3/AgAAAAAAAAA/AP3/BQAAAAAAAABAAP3/BQAAAAAAAABBAP3/AgAAAAAAAABCAP3/AgAAAAAAAABDAP3/AgAAAAAAAABEAP3/AgAAAAAAAABFAP3/AgAAAAAAAABGAP3/AgAAAAAAAABHAP3/AgAAAAAAAABsAP3/BQAAAAAAAABtAP3/BQAAAAAAAABuAP3/BQAAAAAAAABvAP3/BQAAAAAAAABwAP3/BQAAAAAAAABxAP3/CAAAAAAAAAAwAPz/AgAAAAAAAAAxAPz/AgAAAAAAAABBAPz/AgAAAAAAAABCAPz/AgAAAAAAAABDAPz/AgAAAAAAAABEAPz/AgAAAAAAAABFAPz/AgAAAAAAAABGAPz/AgAAAAAAAABHAPz/AgAAAAAAAABtAPz/BQAAAAAAAABuAPz/BQAAAAAAAABvAPz/BQAAAAAAAABwAPz/BQAAAAAAAABxAPz/BQAAAAAAAAByAPz/CAAAAAAAAAAvAPv/AgAAAAAAAAAwAPv/AgAAAAAAAAAxAPv/AgAAAAAAAABDAPv/BQAAAAAAAABEAPv/BQAAAAAAAABFAPv/BQAAAAAAAABGAPv/BQAAAAAAAABHAPv/BQAAAAAAAABIAPv/BQAAAAAAAABJAPv/BQAAAAAAAABKAPv/BQAAAAAAAABtAPv/BQAAAAAAAABuAPv/BQAAAAAAAABvAPv/BQAAAAAAAABwAPv/BQAAAAAAAABxAPv/BQAAAAAAAAByAPv/AgAAAAAAAABzAPv/CAAAAAAAAABDAPr/BQAAAAAAAABEAPr/BQAAAAAAAABFAPr/BQAAAAAAAABGAPr/BQAAAAAAAABHAPr/BQAAAAAAAABIAPr/BQAAAAAAAABJAPr/BQAAAAAAAABKAPr/BQAAAAAAAABLAPr/BQAAAAAAAABtAPr/BQAAAAAAAABuAPr/BQAAAAAAAABvAPr/BQAAAAAAAABwAPr/BQAAAAAAAABxAPr/BQAAAAAAAAByAPr/CAAAAAAAAABzAPr/CAAAAAAAAABDAPn/BQAAAAAAAABEAPn/BQAAAAAAAABFAPn/BQAAAAAAAABGAPn/BQAAAAAAAABHAPn/BQAAAAAAAABIAPn/BQAAAAAAAABJAPn/BQAAAAAAAABKAPn/BQAAAAAAAABLAPn/BQAAAAAAAABMAPn/BQAAAAAAAABDAPj/BQAAAAAAAABEAPj/BQAAAAAAAABFAPj/BQAAAAAAAABGAPj/BQAAAAAAAABHAPj/BQAAAAAAAABIAPj/BQAAAAAAAABJAPj/BQAAAAAAAABKAPj/BQAAAAAAAABLAPj/BQAAAAAAAABMAPj/BQAAAAAAAABNAPj/BQAAAAAAAABOAPj/BQAAAAAAAABEAPf/BQAAAAAAAABFAPf/BQAAAAAAAABGAPf/BQAAAAAAAABHAPf/BQAAAAAAAABIAPf/BQAAAAAAAABJAPf/BQAAAAAAAABKAPf/BQAAAAAAAABLAPf/BQAAAAAAAABMAPf/BQAAAAAAAABNAPf/BQAAAAAAAABOAPf/BQAAAAAAAABFAPb/BQAAAAAAAABGAPb/BQAAAAAAAABHAPb/BQAAAAAAAABIAPb/BQAAAAAAAABJAPb/BQAAAAAAAABKAPb/BQAAAAAAAABLAPb/BQAAAAAAAABMAPb/BQAAAAAAAAA=")
 tile_set = ExtResource("3_y6uxt")
+occlusion_enabled = false
 collision_enabled = false
 
-[node name="Ground" type="TileMapLayer" parent="." unique_id=2120994421]
+[node name="Ambient" type="CanvasModulate" parent="." unique_id=2065291194]
+color = Color(0.95, 0.74, 0.8, 1)
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=2120994421 node_paths=PackedStringArray("lifts")]
 z_index = 1
 position = Vector2(0, 62)
 tile_map_data = PackedByteArray("AAAKAAwABQAAAAAAAAALAAwABQAAAAAAAAAMAAwABQAAAAAAAAANAAwABQAAAAAAAAAOAAwABQAAAAAAAAAPAAwABQAAAAAAAAAQAAwAAgAAAAAAAAAIAAsABQAAAAAAAAAJAAsABQAAAAAAAAAKAAsABQAAAAAAAAALAAsABQAAAAAAAAAMAAsAAgAAAAAAAAAIAAoABQAAAAAAAAAJAAoABQAAAAAAAAAKAAoABQAAAAAAAAALAAoABQAAAAAAAAAHAAkABQAAAAAAAAAIAAkABQAAAAAAAAAJAAkABQAAAAAAAAAKAAkAAgAAAAAAAAAFAAgAAgAAAAAAAAAGAAgABQAAAAAAAAAHAAgAAgAAAAAAAAAIAAgABQAAAAAAAAAJAAgABQAAAAAAAAANAAgACAAAAAAAAAAFAAcABQAAAAAAAAAGAAcABQAAAAAAAAAHAAcABQAAAAAAAAAIAAcAAgAAAAAAAAAJAAcABQAAAAAAAAANAAcACAAAAAAAAAAEAAYABQAAAAAAAAAFAAYAAgAAAAAAAAAGAAYABQAAAAAAAAAHAAYAAgAAAAAAAAAIAAYABQAAAAAAAAAJAAYAAgAAAAAAAAAKAAYABQAAAAAAAAAOAAYABQAAAAAAAAAPAAYAAgAAAAAAAAAQAAYAAgAAAAAAAAARAAYAAgAAAAAAAAASAAYABQAAAAAAAABOAAYAAgAAAAAAAABPAAYAAgAAAAAAAABQAAYAAgAAAAAAAABRAAYAAgAAAAAAAABSAAYAAgAAAAAAAABTAAYAAgAAAAAAAABUAAYABQAAAAAAAABVAAYABQAAAAAAAABWAAYABQAAAAAAAABXAAYAAgAAAAAAAABYAAYAAgAAAAAAAABZAAYAAgAAAAAAAABtAAYABQAAAAAAAABuAAYABQAAAAAAAABvAAYAAgAAAAAAAABwAAYABQAAAAAAAABxAAYABQAAAAAAAAD//wUABQAAAAAAAAAAAAUABQAAAAAAAAABAAUABQAAAAAAAAACAAUAAgAAAAAAAAADAAUABQAAAAAAAAAEAAUAAgAAAAAAAAAFAAUAAgAAAAAAAAAGAAUAAgAAAAAAAAAHAAUABQAAAAAAAAAIAAUABQAAAAAAAAAJAAUABQAAAAAAAAASAAUABQAAAAAAAAAyAAUAAgAAAAAAAAAzAAUAAgAAAAAAAAA0AAUAAgAAAAAAAAA1AAUAAgAAAAAAAAA2AAUAAgAAAAAAAAA3AAUAAgAAAAAAAAA4AAUAAgAAAAAAAAA5AAUAAgAAAAAAAABNAAUAAgAAAAAAAABOAAUABQAAAAAAAABPAAUAAgAAAAAAAABQAAUAAgAAAAAAAABRAAUAAgAAAAAAAABSAAUABQAAAAAAAABTAAUAAgAAAAAAAABUAAUAAgAAAAAAAABVAAUAAgAAAAAAAABWAAUAAgAAAAAAAABXAAUAAgAAAAAAAABYAAUAAgAAAAAAAABZAAUAAgAAAAAAAABaAAUABQAAAAAAAABsAAUABQAAAAAAAABtAAUAAgAAAAAAAABuAAUABQAAAAAAAABvAAUAAgAAAAAAAABwAAUAAgAAAAAAAABxAAUAAgAAAAAAAAByAAUAAgAAAAAAAAB1AAUACAAAAAAAAAB4AAUABQAAAAAAAAB5AAUABQAAAAAAAAB8AAUACAAAAAAAAAB/AAUAAgAAAAAAAACAAAUAAgAAAAAAAACBAAUAAgAAAAAAAACCAAUAAgAAAAAAAACDAAUAAgAAAAAAAAD9/wQAAgAAAAAAAAD+/wQABQAAAAAAAAD//wQABQAAAAAAAAAAAAQAAgAAAAAAAAABAAQABQAAAAAAAAACAAQAAgAAAAAAAAADAAQAAgAAAAAAAAAEAAQABQAAAAAAAAAFAAQABQAAAAAAAAASAAQAAgAAAAAAAAATAAQABQAAAAAAAAAUAAQABQAAAAAAAAAxAAQAAgAAAAAAAAAyAAQABQAAAAAAAAAzAAQABQAAAAAAAAA0AAQAAgAAAAAAAAA1AAQABQAAAAAAAAA2AAQAAgAAAAAAAAA3AAQAAgAAAAAAAAA4AAQAAgAAAAAAAAA5AAQAAgAAAAAAAAA6AAQAAgAAAAAAAAA7AAQAAgAAAAAAAABMAAQAAgAAAAAAAABNAAQAAgAAAAAAAABOAAQAAgAAAAAAAABaAAQAAgAAAAAAAABbAAQABQAAAAAAAAD6/wMABQAAAAAAAAD7/wMABQAAAAAAAAD8/wMAAgAAAAAAAAD9/wMABQAAAAAAAAD+/wMABQAAAAAAAAD//wMAAgAAAAAAAAAAAAMABQAAAAAAAAABAAMABQAAAAAAAAACAAMABQAAAAAAAAADAAMABQAAAAAAAAAEAAMAAgAAAAAAAAAFAAMABQAAAAAAAAATAAMABQAAAAAAAAAUAAMABQAAAAAAAAAwAAMAAgAAAAAAAAAxAAMAAgAAAAAAAAAyAAMABQAAAAAAAAAzAAMABQAAAAAAAAA0AAMABQAAAAAAAAA1AAMAAgAAAAAAAAA2AAMAAgAAAAAAAAA3AAMAAgAAAAAAAAA4AAMABQAAAAAAAAA5AAMABQAAAAAAAAA6AAMABQAAAAAAAAA7AAMABQAAAAAAAAA8AAMAAgAAAAAAAAA9AAMABQAAAAAAAABMAAMAAgAAAAAAAABNAAMABQAAAAAAAABOAAMABQAAAAAAAABbAAMAAgAAAAAAAAD5/wIABQAAAAAAAAD6/wIAAgAAAAAAAAD7/wIABQAAAAAAAAD8/wIABQAAAAAAAAD9/wIAAgAAAAAAAAD+/wIAAgAAAAAAAAD//wIAAgAAAAAAAAAAAAIAAgAAAAAAAAABAAIAAgAAAAAAAAACAAIABQAAAAAAAAADAAIABQAAAAAAAAAEAAIAAgAAAAAAAAAFAAIABQAAAAAAAAAGAAIAAgAAAAAAAAAHAAIAAgAAAAAAAAATAAIABQAAAAAAAAAUAAIABQAAAAAAAAAVAAIABQAAAAAAAAAvAAIAAgAAAAAAAAAwAAIAAgAAAAAAAAAxAAIAAgAAAAAAAAA0AAIACAAAAAAAAAA3AAIAAgAAAAAAAAA6AAIACAAAAAAAAAA9AAIABQAAAAAAAABAAAIACAAAAAAAAABMAAIAAgAAAAAAAABNAAIABQAAAAAAAABtAAIAAgAAAAAAAABuAAIAAgAAAAAAAAD4/wEABQAAAAAAAAD5/wEAAgAAAAAAAAAIAAEABQAAAAAAAAAJAAEAAgAAAAAAAAAKAAEABQAAAAAAAAALAAEAAgAAAAAAAAAMAAEABQAAAAAAAAAUAAEABQAAAAAAAAAVAAEABQAAAAAAAAAWAAEABQAAAAAAAAAXAAEABQAAAAAAAAAfAAEABQAAAAAAAAAgAAEABQAAAAAAAAAhAAEABQAAAAAAAAAvAAEACAAAAAAAAAAwAAEABQAAAAAAAAA9AAEACAAAAAAAAABAAAEABQAAAAAAAABBAAEABQAAAAAAAABLAAEAAgAAAAAAAABMAAEABQAAAAAAAABsAAEAAgAAAAAAAABvAAEAAgAAAAAAAABwAAEAAgAAAAAAAABxAAEAAgAAAAAAAAByAAEAAgAAAAAAAABzAAEAAgAAAAAAAAAVAAAABQAAAAAAAAAWAAAABQAAAAAAAAAXAAAABQAAAAAAAAAYAAAABQAAAAAAAAAZAAAABQAAAAAAAAAdAAAABQAAAAAAAAAeAAAABQAAAAAAAAAfAAAABQAAAAAAAAAgAAAABQAAAAAAAAAhAAAABQAAAAAAAAAvAAAACAAAAAAAAABBAAAAAgAAAAAAAABCAAAAAgAAAAAAAABLAAAAAgAAAAAAAABMAAAAAgAAAAAAAAAXAP//BQAAAAAAAAAYAP//BQAAAAAAAAAZAP//BQAAAAAAAAAaAP//BQAAAAAAAAAbAP//BQAAAAAAAAAcAP//BQAAAAAAAAAdAP//BQAAAAAAAAAeAP//BQAAAAAAAAAfAP//BQAAAAAAAAAvAP//CAAAAAAAAABDAP//BQAAAAAAAABEAP//BQAAAAAAAABFAP//BQAAAAAAAABKAP//AgAAAAAAAABLAP//AgAAAAAAAABMAP//AgAAAAAAAAAZAP7/BQAAAAAAAAAaAP7/BQAAAAAAAAAbAP7/BQAAAAAAAAAcAP7/BQAAAAAAAAAdAP7/BQAAAAAAAAAvAP7/CAAAAAAAAAAyAP7/AgAAAAAAAABFAP7/BQAAAAAAAABGAP7/BQAAAAAAAABJAP7/AgAAAAAAAABKAP7/AgAAAAAAAABLAP7/AgAAAAAAAABMAP7/AgAAAAAAAABkAP7/AgAAAAAAAABlAP7/AgAAAAAAAABmAP7/BQAAAAAAAABpAP7/AgAAAAAAAABqAP7/AgAAAAAAAABrAP7/AgAAAAAAAABsAP7/AgAAAAAAAABtAP7/AgAAAAAAAABuAP7/BQAAAAAAAABvAP7/AgAAAAAAAABwAP7/AgAAAAAAAAAvAP3/CAAAAAAAAAAyAP3/BQAAAAAAAAAzAP3/BQAAAAAAAAA0AP3/AgAAAAAAAAA1AP3/AgAAAAAAAAA2AP3/AgAAAAAAAAA3AP3/AgAAAAAAAAA4AP3/BQAAAAAAAAA5AP3/BQAAAAAAAAA6AP3/BQAAAAAAAAA7AP3/BQAAAAAAAAA8AP3/BQAAAAAAAAA9AP3/BQAAAAAAAAA+AP3/BQAAAAAAAABGAP3/BQAAAAAAAABHAP3/BQAAAAAAAABIAP3/AgAAAAAAAABJAP3/AgAAAAAAAABKAP3/AgAAAAAAAABLAP3/AgAAAAAAAABMAP3/BQAAAAAAAABhAP3/BQAAAAAAAABiAP3/AgAAAAAAAABjAP3/AgAAAAAAAABkAP3/AgAAAAAAAABrAP3/CAAAAAAAAABuAP3/CAAAAAAAAABxAP3/AgAAAAAAAAAvAPz/CAAAAAAAAAAyAPz/BQAAAAAAAAAzAPz/BQAAAAAAAAA0APz/AgAAAAAAAAA1APz/AgAAAAAAAAA7APz/AgAAAAAAAAA8APz/BQAAAAAAAAA9APz/AgAAAAAAAAA+APz/AgAAAAAAAAA/APz/BQAAAAAAAABAAPz/BQAAAAAAAABHAPz/BQAAAAAAAABIAPz/BQAAAAAAAABJAPz/AgAAAAAAAABKAPz/BQAAAAAAAABLAPz/BQAAAAAAAABgAPz/AgAAAAAAAABhAPz/AgAAAAAAAABiAPz/BQAAAAAAAABjAPz/AgAAAAAAAABkAPz/BQAAAAAAAAAuAPv/BQAAAAAAAAAvAPv/AgAAAAAAAAAyAPv/BQAAAAAAAAA/APv/BQAAAAAAAABAAPv/BQAAAAAAAABBAPv/BQAAAAAAAABCAPv/BQAAAAAAAABIAPv/BQAAAAAAAABJAPv/BQAAAAAAAABKAPv/BQAAAAAAAABiAPv/AgAAAAAAAABjAPv/AgAAAAAAAABkAPv/BQAAAAAAAABzAPv/AgAAAAAAAAAmAPr/BQAAAAAAAAAnAPr/BQAAAAAAAAAoAPr/AgAAAAAAAAAsAPr/AgAAAAAAAAAtAPr/AgAAAAAAAAAuAPr/AgAAAAAAAAAyAPr/AgAAAAAAAABCAPr/BQAAAAAAAABjAPr/AgAAAAAAAABkAPr/AgAAAAAAAABsAPr/BQAAAAAAAABvAPr/AgAAAAAAAABzAPr/AgAAAAAAAAAlAPn/AgAAAAAAAAAmAPn/AgAAAAAAAAAnAPn/AgAAAAAAAAAoAPn/BQAAAAAAAAApAPn/AgAAAAAAAAAyAPn/AgAAAAAAAABCAPn/BQAAAAAAAABkAPn/AgAAAAAAAABlAPn/BQAAAAAAAABmAPn/BQAAAAAAAABtAPn/AgAAAAAAAABuAPn/AgAAAAAAAABvAPn/AgAAAAAAAABwAPn/AgAAAAAAAABxAPn/AgAAAAAAAAByAPn/AgAAAAAAAABzAPn/BQAAAAAAAAB0APn/AgAAAAAAAAB1APn/AgAAAAAAAAAyAPj/CAAAAAAAAABCAPj/BQAAAAAAAABmAPj/CAAAAAAAAABtAPj/BQAAAAAAAABuAPj/AgAAAAAAAABvAPj/AgAAAAAAAABwAPj/BQAAAAAAAABxAPj/BQAAAAAAAAByAPj/AgAAAAAAAABzAPj/AgAAAAAAAAB0APj/AgAAAAAAAAB1APj/AgAAAAAAAAAyAPf/CAAAAAAAAABCAPf/BQAAAAAAAABDAPf/BQAAAAAAAABPAPf/BQAAAAAAAABtAPf/AgAAAAAAAABuAPf/AgAAAAAAAABvAPf/AgAAAAAAAABwAPf/BQAAAAAAAABxAPf/BQAAAAAAAAByAPf/AgAAAAAAAABzAPf/BQAAAAAAAAAyAPb/CAAAAAAAAABDAPb/BQAAAAAAAABEAPb/BQAAAAAAAABNAPb/BQAAAAAAAABOAPb/BQAAAAAAAABtAPb/BQAAAAAAAABuAPb/AgAAAAAAAABvAPb/BQAAAAAAAABwAPb/BQAAAAAAAABxAPb/BQAAAAAAAAByAPb/AgAAAAAAAABzAPb/AgAAAAAAAAAyAPX/AgAAAAAAAABEAPX/BQAAAAAAAABFAPX/BQAAAAAAAABGAPX/BQAAAAAAAABHAPX/BQAAAAAAAABIAPX/BQAAAAAAAABJAPX/BQAAAAAAAABKAPX/BQAAAAAAAABLAPX/BQAAAAAAAABMAPX/BQAAAAAAAABNAPX/BQAAAAAAAABtAPX/BQAAAAAAAABuAPX/BQAAAAAAAABvAPX/AgAAAAAAAABwAPX/AgAAAAAAAABxAPX/AgAAAAAAAAByAPX/BQAAAAAAAABzAPX/AgAAAAAAAAAyAPT/AgAAAAAAAAAzAPT/BQAAAAAAAABGAPT/BQAAAAAAAABHAPT/BQAAAAAAAABIAPT/BQAAAAAAAABJAPT/BQAAAAAAAABKAPT/BQAAAAAAAABuAPT/BQAAAAAAAABvAPT/BQAAAAAAAABwAPT/AgAAAAAAAABxAPT/AgAAAAAAAAByAPT/AgAAAAAAAAAyAPP/BQAAAAAAAAAzAPP/BQAAAAAAAAA0APP/AgAAAAAAAABvAPP/BQAAAAAAAABwAPP/BQAAAAAAAAA0APL/AgAAAAAAAAA=")
 tile_set = ExtResource("3_y6uxt")
+script = ExtResource("9_bt3ed")
+lifts = NodePath("../Platforms")
 
 [node name="Platforms" type="Node2D" parent="." unique_id=1197634977]
 
@@ -423,6 +568,16 @@ shape = SubResource("RectangleShape2D_v6eub")
 [node name="Glow" type="Polygon2D" parent="BossArea/MagicCircle" unique_id=2124949561]
 polygon = PackedVector2Array(40, 0, 39.318516, 5.176381, 37.320507, 10, 34.142136, 14.142136, 30, 17.320507, 25.17638, 19.318516, 20, 20, -25.17638, 19.318516, -30, 17.320507, -34.142136, 14.142136, -37.320507, 10, -39.318516, 5.176381, -40, 2.4492936e-15, -39.318516, -5.176381, -37.320507, -10, -34.142136, -14.142136, -30, -17.320507, -25.17638, -19.318516, -20, -20, 25.17638, -19.318516, 30, -17.320507, 34.142136, -14.142136, 37.320507, -10, 39.318516, -5.176381, 40, -4.898587e-15)
 
+[node name="Light" type="PointLight2D" parent="BossArea/MagicCircle" unique_id=1118387632]
+color = Color(0.6, 0.9, 1, 1)
+energy = 0.9
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 1.015625
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.2
+
 [node name="Fire" type="AnimatedSprite2D" parent="BossArea" unique_id=2016757034]
 visible = false
 position = Vector2(5533.2, 5.5999756)
@@ -431,6 +586,16 @@ sprite_frames = SubResource("SpriteFrames_uqvdg")
 animation = &"burn"
 autoplay = "burn"
 
+[node name="Glow" type="PointLight2D" parent="BossArea/Fire" unique_id=759169479]
+color = Color(1, 0.55, 0.2, 1)
+energy = 1.8
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 6.25
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.3
+
 [node name="Boss" type="AnimatedSprite2D" parent="BossArea" unique_id=1987457405]
 z_index = 1
 position = Vector2(5541.5996, 13.599976)
@@ -438,6 +603,16 @@ scale = Vector2(0.2, 0.2)
 sprite_frames = SubResource("SpriteFrames_ci4bi")
 animation = &"idle"
 autoplay = "idle"
+
+[node name="Glow" type="PointLight2D" parent="BossArea/Boss" unique_id=1475757751]
+color = Color(0.6, 0.5, 1, 1)
+energy = 0.35
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 5.859375
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.1
 
 [node name="SpellBubble" type="AnimatedSprite2D" parent="BossArea" unique_id=876351874]
 visible = false
@@ -470,12 +645,1862 @@ texture = ExtResource("39_qs8wu")
 position = Vector2(2.5043485, 58.008335)
 shape = SubResource("RectangleShape2D_bhocr")
 
+[node name="Glow" type="PointLight2D" parent="Portal" unique_id=312011161]
+color = Color(1, 0.35, 0.45, 1)
+energy = 1.3
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 1.5625
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.2
+
+[node name="Decor" type="Node2D" parent="." unique_id=1782784142]
+z_index = 2
+
+[node name="Grass22" type="Sprite2D" parent="Decor" unique_id=1996643037]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(-753.6732, 140.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Skull" type="Sprite2D" parent="Decor" unique_id=5698687]
+position = Vector2(-764.95386, 148)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("49_ukaxa")
+
+[node name="Vine21" type="Sprite2D" parent="Decor" unique_id=270690506]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(-746.2255, 306.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Grass23" type="Sprite2D" parent="Decor" unique_id=1227486942]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(-655.8334, 136.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Grass24" type="Sprite2D" parent="Decor" unique_id=627550142]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(-555.7806, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Vine20" type="Sprite2D" parent="Decor" unique_id=1908420178]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(-569.2224, 490.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass20" type="Sprite2D" parent="Decor" unique_id=1973715813]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(-448.92703, 240.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Grass21" type="Sprite2D" parent="Decor" unique_id=828554361]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(-345.77856, 240.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Vine22" type="Sprite2D" parent="Decor" unique_id=1508095119]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(-241.25206, 626.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="Grass25" type="Sprite2D" parent="Decor" unique_id=329077601]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(-145.62833, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Vine23" type="Sprite2D" parent="Decor" unique_id=1407554315]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(-151.2968, 606.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass26" type="Sprite2D" parent="Decor" unique_id=712769267]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(-53.790546, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine24" type="Sprite2D" parent="Decor" unique_id=1146861625]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(-83.65977, 706.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Vine25" type="Sprite2D" parent="Decor" unique_id=200196522]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(164.19118, 690.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass27" type="Sprite2D" parent="Decor" unique_id=1307053527]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(244.49484, 240.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Vine26" type="Sprite2D" parent="Decor" unique_id=1690493608]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(254.5095, 690.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass28" type="Sprite2D" parent="Decor" unique_id=605531753]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(354.7374, 240.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Grass29" type="Sprite2D" parent="Decor" unique_id=1182039940]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(450.78763, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="DeadBush" type="Sprite2D" parent="Decor" unique_id=1281493242]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(544.57043, 238.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+flip_h = true
+
+[node name="Vine27" type="Sprite2D" parent="Decor" unique_id=971873070]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(529.46906, 990.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass30" type="Sprite2D" parent="Decor" unique_id=1235148430]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(646.00385, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Grass31" type="Sprite2D" parent="Decor" unique_id=842845264]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(649.39966, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine28" type="Sprite2D" parent="Decor" unique_id=924725806]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(653.97406, 1006.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass32" type="Sprite2D" parent="Decor" unique_id=441033165]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(752.0041, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="GraveCross" type="Sprite2D" parent="Decor" unique_id=1479126577]
+z_index = -1
+position = Vector2(735.48425, 531.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+flip_h = true
+
+[node name="Grass33" type="Sprite2D" parent="Decor" unique_id=2087256837]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(853.80865, 140.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Vine29" type="Sprite2D" parent="Decor" unique_id=1837819395]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(873.66327, 1306.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Grass34" type="Sprite2D" parent="Decor" unique_id=906880904]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(946.91644, 136.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Grass35" type="Sprite2D" parent="Decor" unique_id=1498573826]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(948.44257, 540.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Skull2" type="Sprite2D" parent="Decor" unique_id=1286265933]
+position = Vector2(953.89075, 548)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("49_ukaxa")
+flip_h = true
+
+[node name="Vine30" type="Sprite2D" parent="Decor" unique_id=477921712]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(959.4175, 1326.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="Grass36" type="Sprite2D" parent="Decor" unique_id=1699149566]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1046.39, 140.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Vine31" type="Sprite2D" parent="Decor" unique_id=1721781785]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(1053.6683, 290.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass37" type="Sprite2D" parent="Decor" unique_id=231444703]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1048.3171, 640.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Grass38" type="Sprite2D" parent="Decor" unique_id=1454106109]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1048.1113, 936.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Grass39" type="Sprite2D" parent="Decor" unique_id=2125548157]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1150.0524, 136.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass40" type="Sprite2D" parent="Decor" unique_id=1036126767]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1146.9675, 1040.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="GraveCross2" type="Sprite2D" parent="Decor" unique_id=908436743]
+z_index = -1
+position = Vector2(1142.5774, 1031.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+flip_h = true
+
+[node name="Grass41" type="Sprite2D" parent="Decor" unique_id=1442787478]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1245.4562, 140.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Vine32" type="Sprite2D" parent="Decor" unique_id=623741620]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(1250.612, 290.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Vine33" type="Sprite2D" parent="Decor" unique_id=454656274]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(1221.62, 1390.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass42" type="Sprite2D" parent="Decor" unique_id=256320399]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1348.9851, 736.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Vine34" type="Sprite2D" parent="Decor" unique_id=542810558]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(1363.9135, 1406.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Vine35" type="Sprite2D" parent="Decor" unique_id=350813635]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(1468.2833, 826.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="Grass43" type="Sprite2D" parent="Decor" unique_id=1091851781]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1453.5376, 1240.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass44" type="Sprite2D" parent="Decor" unique_id=232235104]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1547.6539, 636.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Grass45" type="Sprite2D" parent="Decor" unique_id=924647404]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1553.0441, 1240.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine36" type="Sprite2D" parent="Decor" unique_id=1307790039]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(1516.3835, 1406.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass46" type="Sprite2D" parent="Decor" unique_id=705236137]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1648.92, 1236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Grass47" type="Sprite2D" parent="Decor" unique_id=1089455837]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1750.3655, 636.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Vine37" type="Sprite2D" parent="Decor" unique_id=1408955627]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(1783.667, 806.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass48" type="Sprite2D" parent="Decor" unique_id=1814334992]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(1950.0333, 240.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Candles" type="Sprite2D" parent="Decor" unique_id=1437114748]
+position = Vector2(1964.2227, 238.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("57_01aa8")
+
+[node name="Light" type="PointLight2D" parent="Decor/Candles" unique_id=1089475003]
+color = Color(1, 0.65, 0.3, 1)
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.12620193
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.3
+
+[node name="Grass49" type="Sprite2D" parent="Decor" unique_id=1742371889]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(2147.7175, 40.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass50" type="Sprite2D" parent="Decor" unique_id=1628794128]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(2246.3013, 40.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass51" type="Sprite2D" parent="Decor" unique_id=1986549804]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(2351.6182, -59.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Vine38" type="Sprite2D" parent="Decor" unique_id=1184032830]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(2324.0195, 290.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Lantern" type="Sprite2D" parent="Decor" unique_id=533571201]
+z_index = -1
+position = Vector2(2428.732, -81.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("58_0h80i")
+
+[node name="Light" type="PointLight2D" parent="Decor/Lantern" unique_id=1721250412]
+position = Vector2(1, -1.5)
+color = Color(1, 0.7, 0.35, 1)
+energy = 1.3
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.22836539
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.18
+
+[node name="Grass52" type="Sprite2D" parent="Decor" unique_id=429575434]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(2553.291, -159.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine39" type="Sprite2D" parent="Decor" unique_id=2036232383]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(2560.7595, 206.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass53" type="Sprite2D" parent="Decor" unique_id=1581937213]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(2747.2263, -159.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Vine40" type="Sprite2D" parent="Decor" unique_id=298673898]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(2748.193, 90.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass54" type="Sprite2D" parent="Decor" unique_id=2007718651]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(2849.2373, -159.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Vine41" type="Sprite2D" parent="Decor" unique_id=1559439884]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(2842.7847, 106.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Vine42" type="Sprite2D" parent="Decor" unique_id=1512043528]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(2965.5967, 206.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Grass55" type="Sprite2D" parent="Decor" unique_id=1687887498]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(3054.8994, -59.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass56" type="Sprite2D" parent="Decor" unique_id=871403804]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(3254.5789, 40.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Vine43" type="Sprite2D" parent="Decor" unique_id=627968017]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(3243.364, 290.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass57" type="Sprite2D" parent="Decor" unique_id=983388633]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(3346.9397, 40.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Candles2" type="Sprite2D" parent="Decor" unique_id=1096449470]
+position = Vector2(3353.514, 38.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("57_01aa8")
+
+[node name="Light" type="PointLight2D" parent="Decor/Candles2" unique_id=538950067]
+color = Color(1, 0.65, 0.3, 1)
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.12620193
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.3
+
+[node name="Grass58" type="Sprite2D" parent="Decor" unique_id=1321227937]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(3749.7073, -663.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Grass59" type="Sprite2D" parent="Decor" unique_id=1063322720]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(3849.253, -663.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Vine44" type="Sprite2D" parent="Decor" unique_id=1317931986]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(3940.3381, -393.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Grass60" type="Sprite2D" parent="Decor" unique_id=2092357649]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(4054.4934, -659.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Lantern2" type="Sprite2D" parent="Decor" unique_id=855047454]
+z_index = -1
+position = Vector2(4043.0742, -681.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("58_0h80i")
+
+[node name="Light" type="PointLight2D" parent="Decor/Lantern2" unique_id=1312926824]
+position = Vector2(1, -1.5)
+color = Color(1, 0.7, 0.35, 1)
+energy = 1.3
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.22836539
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.18
+
+[node name="Grass61" type="Sprite2D" parent="Decor" unique_id=1329539794]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(4152.4453, -663.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="GraveStone" type="Sprite2D" parent="Decor" unique_id=1256299564]
+z_index = -1
+position = Vector2(4130.145, -669)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+
+[node name="GraveStone2" type="Sprite2D" parent="Decor" unique_id=588216410]
+z_index = -1
+position = Vector2(4461.702, -569)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+flip_h = true
+
+[node name="Vine45" type="Sprite2D" parent="Decor" unique_id=730438547]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(4428.778, -409.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass62" type="Sprite2D" parent="Decor" unique_id=447980710]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(4548.595, -563.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine46" type="Sprite2D" parent="Decor" unique_id=179321128]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(4536.4297, -409.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass63" type="Sprite2D" parent="Decor" unique_id=1039006283]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(4654.123, -563.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Grass64" type="Sprite2D" parent="Decor" unique_id=634928736]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(4851.9507, 140.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Vine47" type="Sprite2D" parent="Decor" unique_id=277252505]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(4947.3906, 626.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+
+[node name="Grass65" type="Sprite2D" parent="Decor" unique_id=1931072380]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5045.2607, 340.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Candles3" type="Sprite2D" parent="Decor" unique_id=2000551757]
+position = Vector2(5035.651, 338.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("57_01aa8")
+
+[node name="Light" type="PointLight2D" parent="Decor/Candles3" unique_id=854605768]
+color = Color(1, 0.65, 0.3, 1)
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.12620193
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.3
+
+[node name="Vine48" type="Sprite2D" parent="Decor" unique_id=1251765993]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(5084.7, 690.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass66" type="Sprite2D" parent="Decor" unique_id=701522884]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5144.303, -1259.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="DeadBush2" type="Sprite2D" parent="Decor" unique_id=1238705368]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5165.1924, -1261.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+
+[node name="Vine49" type="Sprite2D" parent="Decor" unique_id=1997725922]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(5123.802, -993.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass67" type="Sprite2D" parent="Decor" unique_id=1894066109]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5149.871, 340.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass68" type="Sprite2D" parent="Decor" unique_id=1083178413]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5247.79, -1363.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="DeadBush3" type="Sprite2D" parent="Decor" unique_id=1823060773]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5231.6543, -1365.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+flip_h = true
+
+[node name="Vine50" type="Sprite2D" parent="Decor" unique_id=743054029]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(5221.225, -1109.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass69" type="Sprite2D" parent="Decor" unique_id=225275907]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5253.429, -363.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="GraveCross3" type="Sprite2D" parent="Decor" unique_id=114967885]
+z_index = -1
+position = Vector2(5261.1187, -372.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+
+[node name="Grass70" type="Sprite2D" parent="Decor" unique_id=1349835127]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5253.794, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Grass71" type="Sprite2D" parent="Decor" unique_id=1127958940]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5350.9795, -363.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="GraveCross4" type="Sprite2D" parent="Decor" unique_id=1025228718]
+z_index = -1
+position = Vector2(5355.5728, -372.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+
+[node name="Grass72" type="Sprite2D" parent="Decor" unique_id=1388357107]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5352.05, 336.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass73" type="Sprite2D" parent="Decor" unique_id=947596166]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5555.5737, -263.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Grass74" type="Sprite2D" parent="Decor" unique_id=730127550]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5546.609, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="GraveStone3" type="Sprite2D" parent="Decor" unique_id=1575819838]
+z_index = -1
+position = Vector2(5549.812, 231)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+
+[node name="Grass75" type="Sprite2D" parent="Decor" unique_id=1045703125]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5648.3193, -259.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Grass76" type="Sprite2D" parent="Decor" unique_id=1935747056]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5652.3506, 340.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="GraveStone4" type="Sprite2D" parent="Decor" unique_id=1509115421]
+z_index = -1
+position = Vector2(5637.7974, 335)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+flip_h = true
+
+[node name="Vine51" type="Sprite2D" parent="Decor" unique_id=1989287173]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(5651.901, 706.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass77" type="Sprite2D" parent="Decor" unique_id=766689582]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5749.919, -259.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="GraveCross5" type="Sprite2D" parent="Decor" unique_id=2025175610]
+z_index = -1
+position = Vector2(5753.725, -268.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+
+[node name="Vine52" type="Sprite2D" parent="Decor" unique_id=1167422038]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(5730.4634, -93.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass78" type="Sprite2D" parent="Decor" unique_id=877112903]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5746.46, 340.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Grass79" type="Sprite2D" parent="Decor" unique_id=258109827]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5847.5083, -259.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="GraveCross6" type="Sprite2D" parent="Decor" unique_id=974305888]
+z_index = -1
+position = Vector2(5848.0396, -268.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+
+[node name="Grass80" type="Sprite2D" parent="Decor" unique_id=1580679039]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5846.99, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine53" type="Sprite2D" parent="Decor" unique_id=1673191534]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(5843.8257, 626.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="Grass81" type="Sprite2D" parent="Decor" unique_id=625350507]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5945.752, -363.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Vine54" type="Sprite2D" parent="Decor" unique_id=1321990520]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(5975.873, -73.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="Grass82" type="Sprite2D" parent="Decor" unique_id=1805227602]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(5944.2256, 340.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Vine55" type="Sprite2D" parent="Decor" unique_id=49242667]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(5963.1763, 606.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Grass83" type="Sprite2D" parent="Decor" unique_id=1028454420]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6046.4517, -359.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="DeadBush4" type="Sprite2D" parent="Decor" unique_id=1376068785]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6048.17, -361.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+
+[node name="Grass84" type="Sprite2D" parent="Decor" unique_id=1164488912]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6045.587, 336.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Vine56" type="Sprite2D" parent="Decor" unique_id=1695256183]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(6021.2046, 490.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Vine57" type="Sprite2D" parent="Decor" unique_id=2100490036]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(6117.343, -73.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="Grass85" type="Sprite2D" parent="Decor" unique_id=1307551642]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6146.3413, 136.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass86" type="Sprite2D" parent="Decor" unique_id=220082329]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6246.3545, -363.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Vine58" type="Sprite2D" parent="Decor" unique_id=1861751960]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(6256.696, -109.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass87" type="Sprite2D" parent="Decor" unique_id=100271632]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6349.4385, -459.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Grass88" type="Sprite2D" parent="Decor" unique_id=1353324082]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6455.2, -459.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="DeadBush5" type="Sprite2D" parent="Decor" unique_id=905976897]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6449.686, -461.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+
+[node name="Vine59" type="Sprite2D" parent="Decor" unique_id=220901016]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(6453.1504, 406.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Grass89" type="Sprite2D" parent="Decor" unique_id=2065251051]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6554.231, -459.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Grass90" type="Sprite2D" parent="Decor" unique_id=804388561]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6544.2153, 36.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Grass91" type="Sprite2D" parent="Decor" unique_id=395464342]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6649.297, -859.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Grass92" type="Sprite2D" parent="Decor" unique_id=73114085]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6645.3745, 36.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Grass93" type="Sprite2D" parent="Decor" unique_id=1750604377]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6752.087, -959.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine60" type="Sprite2D" parent="Decor" unique_id=1725018886]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(6750.3213, -709.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass94" type="Sprite2D" parent="Decor" unique_id=1921366375]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6749.5005, -59.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="GraveStone5" type="Sprite2D" parent="Decor" unique_id=1628027467]
+z_index = -1
+position = Vector2(6729.3193, -65)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+
+[node name="Vine61" type="Sprite2D" parent="Decor" unique_id=1314512729]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(6782.5205, 106.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Grass95" type="Sprite2D" parent="Decor" unique_id=1577351387]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6852.1465, -1059.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Vine62" type="Sprite2D" parent="Decor" unique_id=780196730]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(6840.2695, -809.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="DeadBush6" type="Sprite2D" parent="Decor" unique_id=1231574917]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6865.649, -61.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+flip_h = true
+
+[node name="Vine63" type="Sprite2D" parent="Decor" unique_id=175349875]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(6964.8325, -909.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass96" type="Sprite2D" parent="Decor" unique_id=421487211]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(6948.503, -159.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Skull3" type="Sprite2D" parent="Decor" unique_id=1764446702]
+position = Vector2(6928.228, -152)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("49_ukaxa")
+flip_h = true
+
+[node name="Grass97" type="Sprite2D" parent="Decor" unique_id=1061645056]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7046.154, -1159.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Grass98" type="Sprite2D" parent="Decor" unique_id=1051020479]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7055.759, -259.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Vine64" type="Sprite2D" parent="Decor" unique_id=1901417834]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(7064.595, -9.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass99" type="Sprite2D" parent="Decor" unique_id=1456850322]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7154.6094, -1159.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="DeadBush7" type="Sprite2D" parent="Decor" unique_id=950529232]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7170.587, -1161.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+
+[node name="Grass100" type="Sprite2D" parent="Decor" unique_id=655648142]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7151.175, -359.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Grass101" type="Sprite2D" parent="Decor" unique_id=562740816]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7254.4556, -1159.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Lantern3" type="Sprite2D" parent="Decor" unique_id=1735590167]
+z_index = -1
+position = Vector2(7261.7085, -1181.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("58_0h80i")
+
+[node name="Light" type="PointLight2D" parent="Decor/Lantern3" unique_id=2107100729]
+position = Vector2(1, -1.5)
+color = Color(1, 0.7, 0.35, 1)
+energy = 1.3
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.22836539
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.18
+
+[node name="Grass102" type="Sprite2D" parent="Decor" unique_id=1600046275]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7246.864, -459.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine65" type="Sprite2D" parent="Decor" unique_id=967640280]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(7261.686, -109.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass103" type="Sprite2D" parent="Decor" unique_id=1598582642]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7348.788, -1159.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="GraveCross7" type="Sprite2D" parent="Decor" unique_id=1476075166]
+z_index = -1
+position = Vector2(7336.928, -1168.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+flip_h = true
+
+[node name="Grass104" type="Sprite2D" parent="Decor" unique_id=1141658415]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7347.47, -459.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine66" type="Sprite2D" parent="Decor" unique_id=743122305]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(7329.3003, 26.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="Grass105" type="Sprite2D" parent="Decor" unique_id=854217892]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7454.9385, -1159.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Skull4" type="Sprite2D" parent="Decor" unique_id=1358918073]
+position = Vector2(7444.0015, -1152)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("49_ukaxa")
+
+[node name="Grass106" type="Sprite2D" parent="Decor" unique_id=1300838695]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7450.1147, -459.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass107" type="Sprite2D" parent="Decor" unique_id=1456533623]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7545.105, -1059.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Grass108" type="Sprite2D" parent="Decor" unique_id=111622782]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7655.794, -1059.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="GraveStone6" type="Sprite2D" parent="Decor" unique_id=1372604428]
+z_index = -1
+position = Vector2(7649.1025, -1065)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+flip_h = true
+
+[node name="Vine67" type="Sprite2D" parent="Decor" unique_id=1732217691]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(7656.3804, 590.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass109" type="Sprite2D" parent="Decor" unique_id=1267746172]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7753.7344, -1059.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Vine68" type="Sprite2D" parent="Decor" unique_id=1428415401]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(7733.404, -793.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass110" type="Sprite2D" parent="Decor" unique_id=1549674546]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7751.9, 240.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Vine69" type="Sprite2D" parent="Decor" unique_id=1641357053]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(7763.584, 706.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Candles4" type="Sprite2D" parent="Decor" unique_id=438341212]
+position = Vector2(7854.356, -961.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("57_01aa8")
+flip_h = true
+
+[node name="Light" type="PointLight2D" parent="Decor/Candles4" unique_id=436215453]
+color = Color(1, 0.65, 0.3, 1)
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.12620193
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.3
+
+[node name="Vine70" type="Sprite2D" parent="Decor" unique_id=2042263506]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(7865.1563, -809.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass111" type="Sprite2D" parent="Decor" unique_id=84482728]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7955.1724, -859.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine71" type="Sprite2D" parent="Decor" unique_id=2095458169]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(7982.3564, -673.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+
+[node name="Grass112" type="Sprite2D" parent="Decor" unique_id=738933160]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(7955.6816, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine72" type="Sprite2D" parent="Decor" unique_id=1421061165]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(7955.188, 806.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Grass113" type="Sprite2D" parent="Decor" unique_id=1927843030]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(8045.2964, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Grass114" type="Sprite2D" parent="Decor" unique_id=797104950]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(8248.8545, 540.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine73" type="Sprite2D" parent="Decor" unique_id=483311173]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(8272.763, 826.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="Vine74" type="Sprite2D" parent="Decor" unique_id=598896325]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(8325.093, 826.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="GraveStone7" type="Sprite2D" parent="Decor" unique_id=2056137286]
+z_index = -1
+position = Vector2(8437.438, 531)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+flip_h = true
+
+[node name="Vine75" type="Sprite2D" parent="Decor" unique_id=936897948]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(8476.068, 826.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+
+[node name="Grass115" type="Sprite2D" parent="Decor" unique_id=554899833]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(8554.986, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="GraveCross8" type="Sprite2D" parent="Decor" unique_id=451687423]
+z_index = -1
+position = Vector2(8541.044, 527.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+flip_h = true
+
+[node name="Grass116" type="Sprite2D" parent="Decor" unique_id=1909803607]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(8755.953, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Vine76" type="Sprite2D" parent="Decor" unique_id=1944574203]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(8757.151, 806.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass117" type="Sprite2D" parent="Decor" unique_id=1325562856]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(8847.598, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Grass118" type="Sprite2D" parent="Decor" unique_id=2116848574]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(8944.534, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Grass119" type="Sprite2D" parent="Decor" unique_id=1433576918]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(9046.495, 436.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="GraveCross9" type="Sprite2D" parent="Decor" unique_id=548847108]
+z_index = -1
+position = Vector2(9071.22, 427.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+flip_h = true
+
+[node name="Grass120" type="Sprite2D" parent="Decor" unique_id=1546833620]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(9149.261, 336.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="DeadBush8" type="Sprite2D" parent="Decor" unique_id=992280409]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(9142.861, 334.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+flip_h = true
+
+[node name="Vine77" type="Sprite2D" parent="Decor" unique_id=1917050474]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(9123.846, 590.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass121" type="Sprite2D" parent="Decor" unique_id=1583756215]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(9653.179, -363.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Grass122" type="Sprite2D" parent="Decor" unique_id=588505029]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(9749.215, -363.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Candles5" type="Sprite2D" parent="Decor" unique_id=656631974]
+position = Vector2(9736.727, -365.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("57_01aa8")
+
+[node name="Light" type="PointLight2D" parent="Decor/Candles5" unique_id=2053609975]
+color = Color(1, 0.65, 0.3, 1)
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.12620193
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.3
+
+[node name="Vine78" type="Sprite2D" parent="Decor" unique_id=1130441011]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(9724.807, -93.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass123" type="Sprite2D" parent="Decor" unique_id=1349386162]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(9852.941, -463.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="GraveCross10" type="Sprite2D" parent="Decor" unique_id=464865607]
+z_index = -1
+position = Vector2(9866.159, -472.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+flip_h = true
+
+[node name="Vine79" type="Sprite2D" parent="Decor" unique_id=303270902]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(9854.959, -73.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+
+[node name="Grass124" type="Sprite2D" parent="Decor" unique_id=1702105686]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(9946.197, -563.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="DeadBush9" type="Sprite2D" parent="Decor" unique_id=2068572429]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(9952.7, -565.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+
+[node name="Vine80" type="Sprite2D" parent="Decor" unique_id=420096210]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(9941.208, -93.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass125" type="Sprite2D" parent="Decor" unique_id=887271880]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10050.867, -663.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Vine81" type="Sprite2D" parent="Decor" unique_id=1773589087]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(10058.506, -9.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass126" type="Sprite2D" parent="Decor" unique_id=337981137]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10148.302, -659.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Vine82" type="Sprite2D" parent="Decor" unique_id=1555028252]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(10168.6455, -509.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass127" type="Sprite2D" parent="Decor" unique_id=469118973]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10146.081, -163.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Lantern4" type="Sprite2D" parent="Decor" unique_id=56695962]
+z_index = -1
+position = Vector2(10151.226, -185.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("58_0h80i")
+
+[node name="Light" type="PointLight2D" parent="Decor/Lantern4" unique_id=1196629259]
+position = Vector2(1, -1.5)
+color = Color(1, 0.7, 0.35, 1)
+energy = 1.3
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.22836539
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.18
+
+[node name="Grass128" type="Sprite2D" parent="Decor" unique_id=1083312812]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10247.811, -763.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="GraveStone8" type="Sprite2D" parent="Decor" unique_id=764930045]
+z_index = -1
+position = Vector2(10245.154, -769)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+
+[node name="Vine83" type="Sprite2D" parent="Decor" unique_id=585605859]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(10256.032, -9.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass129" type="Sprite2D" parent="Decor" unique_id=2067135144]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10546.778, -163.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="GraveStone9" type="Sprite2D" parent="Decor" unique_id=1531304598]
+z_index = -1
+position = Vector2(10534.334, -169)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+
+[node name="Grass130" type="Sprite2D" parent="Decor" unique_id=1494565660]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10647.235, -163.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Vine84" type="Sprite2D" parent="Decor" unique_id=1884367035]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(10674.894, 6.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Grass131" type="Sprite2D" parent="Decor" unique_id=973303951]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10744.338, -263.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="GraveCross11" type="Sprite2D" parent="Decor" unique_id=1573655858]
+z_index = -1
+position = Vector2(10733.825, -272.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+flip_h = true
+
+[node name="Vine85" type="Sprite2D" parent="Decor" unique_id=2080837081]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(10738.5625, -9.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass132" type="Sprite2D" parent="Decor" unique_id=2031345951]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10846.225, -559.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass133" type="Sprite2D" parent="Decor" unique_id=1333246740]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10845.122, 136.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass134" type="Sprite2D" parent="Decor" unique_id=914560459]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10849.35, 540.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Grass135" type="Sprite2D" parent="Decor" unique_id=820142560]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10952.673, -1059.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Grass136" type="Sprite2D" parent="Decor" unique_id=306500331]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10944.3, -163.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Grass137" type="Sprite2D" parent="Decor" unique_id=474893361]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(10954.183, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Vine86" type="Sprite2D" parent="Decor" unique_id=267823983]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(10984.531, 406.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Vine87" type="Sprite2D" parent="Decor" unique_id=1218571665]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(10929.725, 806.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+flip_h = true
+
+[node name="Grass138" type="Sprite2D" parent="Decor" unique_id=1510970575]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11048.149, -1159.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Vine88" type="Sprite2D" parent="Decor" unique_id=1676800614]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(11078.194, 26.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+
+[node name="Grass139" type="Sprite2D" parent="Decor" unique_id=473206396]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11047.433, 236.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Grass140" type="Sprite2D" parent="Decor" unique_id=1114715383]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11047.099, 540.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+
+[node name="Grass141" type="Sprite2D" parent="Decor" unique_id=1695323590]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11147.14, -1259.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+
+[node name="Vine89" type="Sprite2D" parent="Decor" unique_id=204928656]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(11136.028, -409.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="GraveStone10" type="Sprite2D" parent="Decor" unique_id=2050237429]
+z_index = -1
+position = Vector2(11156.844, 131)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+flip_h = true
+
+[node name="Grass142" type="Sprite2D" parent="Decor" unique_id=718949437]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11149.311, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="DeadBush10" type="Sprite2D" parent="Decor" unique_id=1721160460]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11160.74, 534.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+
+[node name="Grass143" type="Sprite2D" parent="Decor" unique_id=22598960]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11252.139, -1259.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="GraveStone11" type="Sprite2D" parent="Decor" unique_id=1329929985]
+z_index = -1
+position = Vector2(11260.181, -1265)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("59_cjk1e")
+
+[node name="Grass144" type="Sprite2D" parent="Decor" unique_id=1969581802]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11251.309, 136.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="DeadBush11" type="Sprite2D" parent="Decor" unique_id=1220887722]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11235.099, 534.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("55_qs8wu")
+
+[node name="Vine90" type="Sprite2D" parent="Decor" unique_id=1637059900]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(11248.168, 826.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="Candles6" type="Sprite2D" parent="Decor" unique_id=1772238892]
+position = Vector2(11335.57, -1165.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("57_01aa8")
+flip_h = true
+
+[node name="Light" type="PointLight2D" parent="Decor/Candles6" unique_id=1897609692]
+color = Color(1, 0.65, 0.3, 1)
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.12620193
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.3
+
+[node name="Vine91" type="Sprite2D" parent="Decor" unique_id=301706943]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(11364.566, -509.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+
+[node name="Grass145" type="Sprite2D" parent="Decor" unique_id=927430864]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11348.885, -263.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Grass146" type="Sprite2D" parent="Decor" unique_id=1076582845]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11350.059, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Vine92" type="Sprite2D" parent="Decor" unique_id=1922025989]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(11384.106, 826.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+flip_h = true
+
+[node name="Grass147" type="Sprite2D" parent="Decor" unique_id=2016103854]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11450.831, -1163.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Vine93" type="Sprite2D" parent="Decor" unique_id=1853000104]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(11469.466, 290.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="GraveCross12" type="Sprite2D" parent="Decor" unique_id=1185226477]
+z_index = -1
+position = Vector2(11457.84, 527.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+flip_h = true
+
+[node name="Grass148" type="Sprite2D" parent="Decor" unique_id=653251133]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11550.054, -1063.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Skull5" type="Sprite2D" parent="Decor" unique_id=1568576676]
+position = Vector2(11570.382, -1056)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("49_ukaxa")
+
+[node name="Vine94" type="Sprite2D" parent="Decor" unique_id=2123681129]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(11523.197, -309.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass149" type="Sprite2D" parent="Decor" unique_id=819183959]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11548.859, 136.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass150" type="Sprite2D" parent="Decor" unique_id=785801113]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11644.887, -763.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Grass151" type="Sprite2D" parent="Decor" unique_id=590265717]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11752.846, -763.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Vine95" type="Sprite2D" parent="Decor" unique_id=1801560518]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(11768.1, -509.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass152" type="Sprite2D" parent="Decor" unique_id=134011247]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(11753.942, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="GraveCross13" type="Sprite2D" parent="Decor" unique_id=1747802460]
+z_index = -1
+position = Vector2(11729.95, 527.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("56_2h4mn")
+
+[node name="Vine96" type="Sprite2D" parent="Decor" unique_id=1287838730]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(11733.391, 690.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass153" type="Sprite2D" parent="Decor" unique_id=1902288981]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(12052.866, 540.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+flip_h = true
+
+[node name="Grass154" type="Sprite2D" parent="Decor" unique_id=44480705]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(12145.478, 540.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Grass155" type="Sprite2D" parent="Decor" unique_id=1720095230]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(12747.094, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("53_1h7x3")
+flip_h = true
+
+[node name="Vine97" type="Sprite2D" parent="Decor" unique_id=1044270348]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(12726.978, 690.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("51_rbite")
+flip_h = true
+
+[node name="Grass156" type="Sprite2D" parent="Decor" unique_id=321298587]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(12853.358, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("48_017xt")
+flip_h = true
+
+[node name="Vine98" type="Sprite2D" parent="Decor" unique_id=213171382]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(12851.922, 726.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("54_jekav")
+
+[node name="Grass157" type="Sprite2D" parent="Decor" unique_id=270116613]
+material = SubResource("ShaderMaterial_hkd3n")
+position = Vector2(12951.924, 536.5)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("52_egb33")
+
+[node name="Vine99" type="Sprite2D" parent="Decor" unique_id=444441740]
+material = SubResource("ShaderMaterial_ci4bi")
+position = Vector2(12945.82, 706.75)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("50_bjb0b")
+
+[node name="Candles7" type="Sprite2D" parent="Decor" unique_id=766917181]
+position = Vector2(13137.858, 534.25)
+scale = Vector2(6.5, 6.5)
+texture = ExtResource("57_01aa8")
+
+[node name="Light" type="PointLight2D" parent="Decor/Candles7" unique_id=1620581317]
+color = Color(1, 0.65, 0.3, 1)
+range_layer_min = -14
+texture = ExtResource("3_7i8ch")
+texture_scale = 0.12620193
+height = 70.0
+script = ExtResource("27_jpfju")
+amount = 0.3
+
 [node name="Player" parent="." unique_id=315131386 instance=ExtResource("40_2h4mn")]
 position = Vector2(-21, 23)
 
 [node name="HUD" parent="." unique_id=812756603 instance=ExtResource("41_01aa8")]
 
-[node name="WinScreen" parent="HUD" index="4" unique_id=836466140]
+[node name="WinScreen" parent="HUD" index="3" unique_id=836466140]
 first_picture = ExtResource("42_0h80i")
 second_picture = ExtResource("42_0h80i")
 
@@ -483,6 +2508,44 @@ second_picture = ExtResource("42_0h80i")
 process_mode = 3
 stream = ExtResource("43_cjk1e")
 autoplay = true
+
+[node name="Air" type="CanvasLayer" parent="." unique_id=1771932159]
+layer = 5
+
+[node name="Mist" type="ColorRect" parent="Air" unique_id=1954577386]
+material = SubResource("ShaderMaterial_8yf8e")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Motes" type="CPUParticles2D" parent="Air" unique_id=128841458]
+position = Vector2(960, 540)
+amount = 46
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(1050, 600)
+direction = Vector2(1, -0.6)
+spread = 60.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 8.0
+initial_velocity_max = 34.0
+scale_amount_min = 3.0
+scale_amount_max = 7.0
+color_ramp = SubResource("Gradient_1pu3b")
+
+[node name="Screen" type="CanvasLayer" parent="." unique_id=872078492]
+layer = 10
+
+[node name="Look" type="ColorRect" parent="Screen" unique_id=1755691608]
+material = SubResource("ShaderMaterial_etecx")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="PauseMenu" parent="." unique_id=432087655 instance=ExtResource("65_e2yjn")]
 
 [connection signal="body_entered" from="DeathPit" to="." method="_on_death_pit_body_entered"]
 [connection signal="body_entered" from="BossArea/MagicCircle" to="BossArea" method="_on_magic_circle_body_entered"]

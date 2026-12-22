@@ -38,6 +38,14 @@ func open(path: String) -> Node:
 	return current_scene
 
 
+## Waits until Fade has swapped the scene and brightened up again.
+func scene_swap() -> void:
+	await frames(3)
+	while Fade.busy:
+		await physics_frame
+	await frames(3)
+
+
 func press(action: String) -> void:
 	var event := InputEventAction.new()
 	event.action = action
@@ -108,7 +116,7 @@ func enemies() -> bool:
 	await frames(60)
 	check(level.hud.death_screen.visible and paused, "death screen opens")
 	await press("confirm")
-	await frames(5)
+	await scene_swap()
 	check(current_scene != level and current_scene.scene_file_path == L1 and not paused, "Yes restarts the level")
 	return true
 
@@ -192,7 +200,7 @@ func pit() -> bool:
 		await frames(130)
 		await press("menu_next")
 		await press("confirm")
-		await frames(5)
+		await scene_swap()
 		check(current_scene.scene_file_path == MENU, "No returns to the menu")
 	return true
 
@@ -205,15 +213,35 @@ func win_screen() -> bool:
 		if not quit_first:
 			await press("menu_next")
 		await press("confirm")
-		await frames(5)
+		await scene_swap()
 		check(current_scene.scene_file_path == (MENU if quit_first else L2), "left is Quit, right is Next")
+	return true
+
+
+func pausing() -> bool:
+	var level: Level = await open(L1)
+	var menu: CanvasLayer = level.get_node("PauseMenu")
+	await press("pause")
+	check(paused and menu.visible, "Escape pauses")
+	await press("pause")
+	check(not paused and not menu.visible, "Escape again resumes")
+	level._show_screen(level.hud.win_screen)
+	await press("pause")
+	check(paused and not menu.visible, "no pause menu on top of the win screen")
+	paused = false
+	level.hud.win_screen.hide()
+	await press("pause")
+	menu.get_node("%Menu").pressed.emit()
+	await press("pause")
+	await scene_swap()
+	check(current_scene.scene_file_path == MENU and not paused, "the pause menu leads to the main menu")
 	return true
 
 
 func full_game() -> bool:
 	await open(MENU)
 	await press("confirm")
-	await frames(5)
+	await scene_swap()
 	for path: String in [L1, L2]:
 		var level := current_scene as Level
 		check(level != null and level.scene_file_path == path, "reached " + path)
@@ -225,7 +253,7 @@ func full_game() -> bool:
 func _beat(level: Level) -> void:
 	var player := level.player
 	var circle: Node2D = level.get_node("BossArea/MagicCircle")
-	var prompt: Label = level.hud.get_node("Prompt")
+	var prompt: Label = level.hud.get_node("%Prompt")
 	level.get_node("Enemies").process_mode = Node.PROCESS_MODE_DISABLED
 
 	player.global_position = circle.global_position + Vector2(0, -60)
@@ -270,4 +298,4 @@ func _beat(level: Level) -> void:
 	Input.action_release("move_right")
 	check(level.hud.win_screen.visible, "walking into the portal wins")
 	await press("confirm")
-	await frames(5)
+	await scene_swap()

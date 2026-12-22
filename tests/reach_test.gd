@@ -2,8 +2,9 @@ extends SceneTree
 ## Searches real player movement (walk, run, jump, ride) from the start of a level and checks that
 ## every puzzle piece, the boss circle and the portal can be reached. Enemies are ignored.
 ## godot --headless -s tests/reach_test.gd -- res://scenes/level_1.tscn
-## A long level can be searched in two halves at once by adding "to_circle" (start to boss circle)
-## and "from_circle" (boss circle to the pieces near it); together they cover every goal.
+## A long level can be searched in three parts at once: "to_middle" (start to a piece about two thirds in),
+## "from_middle" (middle piece to the boss circle and portal) and "from_circle" (boss circle to the
+## pieces near it). Each part starts at a spot another part proves reachable, so together they cover all.
 
 const PHASES := 6
 const STEP := 1.0 / 60.0
@@ -54,8 +55,16 @@ func _search() -> bool:
 	var half: String = OS.get_cmdline_user_args()[1] if OS.get_cmdline_user_args().size() > 1 else ""
 	var near_circle := func(goal: Node2D) -> bool:
 		return goal.get_parent().name == "Pieces" and absf(goal.global_position.x - circle.global_position.x) < 1000
-	if half == "to_circle":
-		goals = goals.filter(func(goal: Node2D) -> bool: return not near_circle.call(goal))
+	var middle := goals[0]
+	for goal in goals:
+		if absf(goal.global_position.x - circle.global_position.x * 0.7) < absf(middle.global_position.x - circle.global_position.x * 0.7):
+			middle = goal
+	var middle_x := middle.global_position.x
+	if half == "to_middle":
+		goals = goals.filter(func(goal: Node2D) -> bool: return goal.global_position.x <= middle_x)
+	elif half == "from_middle":
+		goals = goals.filter(func(goal: Node2D) -> bool: return goal.global_position.x > middle_x and not near_circle.call(goal))
+		player.position = middle.global_position - Vector2(17, 42)
 	elif half == "from_circle":
 		goals = goals.filter(near_circle)
 		player.position = circle.global_position + Vector2(-17, -75)

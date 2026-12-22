@@ -16,6 +16,8 @@ const FEET_OFFSET := 69.0
 @export var acceleration := 3.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
+@onready var camera: GameCamera = $Camera2D
+@onready var _sprite_scale := sprite.scale
 
 var health := MAX_HEALTH
 var is_dead := false
@@ -31,6 +33,8 @@ func _physics_process(delta: float) -> void:
 	if controls_enabled and not is_dead:
 		if Input.is_action_just_pressed("jump") and is_on_floor():
 			velocity.y = jump_velocity
+			_squash(Vector2(0.82, 1.18))
+			_dust(6)
 
 		direction = Input.get_axis("move_left", "move_right")
 		if direction != 0.0:
@@ -40,7 +44,14 @@ func _physics_process(delta: float) -> void:
 
 	_axis = ramp(_axis, direction, acceleration * delta)
 	velocity.x = _axis * (run_speed if Input.is_action_pressed("sprint") else walk_speed)
+	var was_airborne := not is_on_floor()
+	var fall_speed := velocity.y
 	move_and_slide()
+	if was_airborne and is_on_floor() and fall_speed > 500.0:
+		_squash(Vector2(1.2, 0.8))
+		_dust(10)
+		if fall_speed > 1900.0:
+			camera.shake(0.35)
 	if not is_dead:
 		_animate()
 
@@ -59,6 +70,19 @@ func _animate() -> void:
 		sprite.play("walk")
 	else:
 		sprite.play("run")
+
+
+## Stretches the picture for a moment; the feet stay where they are.
+func _squash(shape: Vector2) -> void:
+	sprite.scale = _sprite_scale * shape
+	sprite.position.y = FEET_OFFSET * (1.0 - shape.y)
+	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(sprite, "scale", _sprite_scale, 0.22)
+	tween.tween_property(sprite, "position:y", 0.0, 0.22)
+
+
+func _dust(count: int) -> void:
+	Burst.at(get_parent(), global_position + Vector2(17, FEET_OFFSET), Color(0.75, 0.85, 0.8, 0.55), count, 170.0)
 
 
 func bounce(speed: float) -> void:

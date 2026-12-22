@@ -2,6 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/puzzle_piece.gd" id="1_7wynd"]
 [ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_1.png" id="2_l7wtm"]
+[ext_resource type="Texture2D" path="res://scenes/light.tres" id="3_snipo"]
+[ext_resource type="Script" path="res://scripts/flicker_light.gd" id="4_26fap"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_hcy0f"]
+light_mode = 1
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_snipo"]
 size = Vector2(64.75, 48.75)
@@ -14,10 +19,20 @@ monitorable = false
 script = ExtResource("1_7wynd")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=803720360]
+material = SubResource("CanvasItemMaterial_hcy0f")
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("2_l7wtm")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1338589722]
 shape = SubResource("RectangleShape2D_snipo")
+
+[node name="Glow" type="PointLight2D" parent="." unique_id=740252224]
+color = Color(1, 0.78, 0.3, 1)
+range_layer_min = -14
+texture = ExtResource("3_snipo")
+texture_scale = 0.859375
+height = 70.0
+script = ExtResource("4_26fap")
+amount = 0.12
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]
