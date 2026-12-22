@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bontet.gd" id="1_ba4mh"]
+[ext_resource type="SpriteFrames" path="res://sprites/enemies/bontet/bontet_sheet.tres" id="2_xjmoy"]
+[ext_resource type="Texture2D" path="res://scenes/light.tres" id="3_6qnmx"]
+[ext_resource type="Script" path="res://scripts/flicker_light.gd" id="4_yivvg"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_f6ocq"]
+light_mode = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6qnmx"]
+size = Vector2(87.6, 90.8)
+
+[node name="Bontet" type="Area2D" unique_id=1323570342]
+z_index = 1
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_ba4mh")
+
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1758282209]
+material = SubResource("CanvasItemMaterial_f6ocq")
+scale = Vector2(4.584, 4.584)
+sprite_frames = ExtResource("2_xjmoy")
+animation = &"float"
+autoplay = "float"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=435718845]
+shape = SubResource("RectangleShape2D_6qnmx")
+
+[node name="Glow" type="PointLight2D" parent="." unique_id=1332937052]
+color = Color(1, 0.25, 0.2, 1)
+energy = 0.9
+range_layer_min = -14
+texture = ExtResource("3_6qnmx")
+texture_scale = 0.8203125
+height = 70.0
+script = ExtResource("4_yivvg")
+amount = 0.25

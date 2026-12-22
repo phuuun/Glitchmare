@@ -1,0 +1,180 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hd3ao"]
+[ext_resource type="Texture2D" path="res://sprites/ui/heart/Heart_1.png" id="2_0i1j5"]
+[ext_resource type="Theme" path="res://scenes/theme.tres" id="2_uxdf7"]
+[ext_resource type="Script" path="res://scripts/choice_screen.gd" id="4_0m4u7"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_1.png" id="4_5357l"]
+[ext_resource type="Texture2D" path="res://sprites/ui/game_over/Untitled_Artwork-1.png" id="5_apjy4"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_2.png" id="5_iypfu"]
+[ext_resource type="Texture2D" path="res://sprites/ui/game_over/Untitled_Artwork-2.png" id="6_5n1hp"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_3.png" id="6_qpprf"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_4.png" id="7_3xg78"]
+[ext_resource type="Texture2D" path="res://sprites/ui/game_over/you win high res/You_Win_(next) 2.png" id="7_eld54"]
+[ext_resource type="Texture2D" path="res://sprites/ui/game_over/you win high res/You_Win_(quit) 2.png" id="8_3swnk"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_5.png" id="8_48y67"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_6.png" id="9_084dp"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_7.png" id="10_y2nlu"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_8.png" id="11_kp442"]
+[ext_resource type="Texture2D" path="res://sprites/puzzle/puzzle_9.png" id="12_gltyx"]
+
+[node name="HUD" type="CanvasLayer" unique_id=812756603]
+layer = 20
+script = ExtResource("1_hd3ao")
+
+[node name="Status" type="PanelContainer" parent="." unique_id=1684825217]
+offset_left = 28.0
+offset_top = 28.0
+offset_right = 28.0
+offset_bottom = 28.0
+theme = ExtResource("2_uxdf7")
+
+[node name="Rows" type="VBoxContainer" parent="Status" unique_id=993446172]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Hearts" type="HBoxContainer" parent="Status/Rows" unique_id=621933815]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Heart1" type="TextureRect" parent="Status/Rows/Hearts" unique_id=120776003]
+custom_minimum_size = Vector2(64, 58)
+layout_mode = 2
+texture = ExtResource("2_0i1j5")
+expand_mode = 1
+
+[node name="Heart2" type="TextureRect" parent="Status/Rows/Hearts" unique_id=1044685192]
+custom_minimum_size = Vector2(64, 58)
+layout_mode = 2
+texture = ExtResource("2_0i1j5")
+expand_mode = 1
+
+[node name="Heart3" type="TextureRect" parent="Status/Rows/Hearts" unique_id=227320555]
+custom_minimum_size = Vector2(64, 58)
+layout_mode = 2
+texture = ExtResource("2_0i1j5")
+expand_mode = 1
+
+[node name="PieceRow" type="HBoxContainer" parent="Status/Rows" unique_id=85384714]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Pieces" type="HBoxContainer" parent="Status/Rows/PieceRow" unique_id=56401309]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Piece1" type="TextureRect" parent="Status/Rows/PieceRow/Pieces" unique_id=313739317]
+custom_minimum_size = Vector2(30, 34)
+layout_mode = 2
+texture = ExtResource("4_5357l")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece2" type="TextureRect" parent="Status/Rows/PieceRow/Pieces" unique_id=394569608]
+custom_minimum_size = Vector2(30, 34)
+layout_mode = 2
+texture = ExtResource("5_iypfu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece3" type="TextureRect" parent="Status/Rows/PieceRow/Pieces" unique_id=361339738]
+custom_minimum_size = Vector2(30, 34)
+layout_mode = 2
+texture = ExtResource("6_qpprf")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece4" type="TextureRect" parent="Status/Rows/PieceRow/Pieces" unique_id=1434913388]
+custom_minimum_size = Vector2(30, 34)
+layout_mode = 2
+texture = ExtResource("7_3xg78")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece5" type="TextureRect" parent="Status/Rows/PieceRow/Pieces" unique_id=630117912]
+custom_minimum_size = Vector2(30, 34)
+layout_mode = 2
+texture = ExtResource("8_48y67")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece6" type="TextureRect" parent="Status/Rows/PieceRow/Pieces" unique_id=1796747498]
+custom_minimum_size = Vector2(30, 34)
+layout_mode = 2
+texture = ExtResource("9_084dp")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece7" type="TextureRect" parent="Status/Rows/PieceRow/Pieces" unique_id=347764714]
+custom_minimum_size = Vector2(30, 34)
+layout_mode = 2
+texture = ExtResource("10_y2nlu")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece8" type="TextureRect" parent="Status/Rows/PieceRow/Pieces" unique_id=501969145]
+custom_minimum_size = Vector2(30, 34)
+layout_mode = 2
+texture = ExtResource("11_kp442")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Piece9" type="TextureRect" parent="Status/Rows/PieceRow/Pieces" unique_id=1075000192]
+custom_minimum_size = Vector2(30, 34)
+layout_mode = 2
+texture = ExtResource("12_gltyx")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Status/Rows/PieceRow" unique_id=1239715876]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0/9"
+
+[node name="PromptBox" type="PanelContainer" parent="." unique_id=1559283687]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -120.0
+offset_bottom = -70.0
+grow_horizontal = 2
+grow_vertical = 0
+theme = ExtResource("2_uxdf7")
+
+[node name="Prompt" type="Label" parent="PromptBox" unique_id=75793603]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+horizontal_alignment = 1
+
+[node name="DeathScreen" type="TextureRect" parent="." unique_id=1146919665]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+expand_mode = 1
+script = ExtResource("4_0m4u7")
+first_picture = ExtResource("5_apjy4")
+second_picture = ExtResource("6_5n1hp")
+
+[node name="WinScreen" type="TextureRect" parent="." unique_id=836466140]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+expand_mode = 1
+script = ExtResource("4_0m4u7")
+first_picture = ExtResource("7_eld54")
+second_picture = ExtResource("8_3swnk")
+start_on_first = false
+split = 0.46
+first_button = Rect2(358, 480, 207, 85)
+second_button = Rect2(612, 480, 263, 85)

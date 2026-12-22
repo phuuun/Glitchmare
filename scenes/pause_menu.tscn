@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/pause_menu.gd" id="1_myx47"]
+[ext_resource type="Theme" path="res://scenes/theme.tres" id="2_kukqi"]
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=432087655]
+process_mode = 3
+layer = 30
+script = ExtResource("1_myx47")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=1800309086]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.02, 0.04, 0.72)
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1722564934]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_kukqi")
+
+[node name="Rows" type="VBoxContainer" parent="Center" unique_id=1415931818]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="Center/Rows" unique_id=1069907990]
+layout_mode = 2
+theme_override_font_sizes/font_size = 84
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="Center/Rows" unique_id=692686781]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Resume"
+
+[node name="Restart" type="Button" parent="Center/Rows" unique_id=1373921059]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Restart level"
+
+[node name="Menu" type="Button" parent="Center/Rows" unique_id=444108473]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "Main menu"
