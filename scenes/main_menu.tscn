@@ -37,13 +37,15 @@ shader_parameter/highlights = Color(1, 0.93, 0.8, 1)
 self_modulate = Color(0.95, 0.82, 1.05, 1)
 anchor_right = 1.0
 anchor_bottom = 1.0
-texture = ExtResource("1_bqqt6")
+texture = ExtResource("3_8ln24")
 expand_mode = 1
 script = ExtResource("2_wu84c")
-first_picture = ExtResource("1_bqqt6")
-second_picture = ExtResource("3_8ln24")
+first_picture = ExtResource("3_8ln24")
+second_picture = ExtResource("1_bqqt6")
 vertical = true
 split = 0.705
+first_button = Rect2(546, 426, 189, 71)
+second_button = Rect2(546, 520, 189, 71)
 
 [node name="Fog" type="ColorRect" parent="." unique_id=712670882]
 material = SubResource("ShaderMaterial_lgwnu")
@@ -78,7 +80,7 @@ offset_bottom = -60.0
 theme = ExtResource("5_oa1go")
 theme_override_colors/font_outline_color = Color(0.05, 0.05, 0.08, 1)
 theme_override_constants/outline_size = 10
-text = "A/D move    Shift run    Space jump    Enter cast    Esc pause"
+text = "A/D move    Shift run    Space jump    S look down    Enter cast    Esc pause"
 horizontal_alignment = 1
 
 [node name="Screen" type="CanvasLayer" parent="." unique_id=2145528326]

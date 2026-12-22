@@ -2585,6 +2585,8 @@ position = Vector2(-21, 23)
 [node name="WinScreen" parent="HUD" index="3" unique_id=836466140]
 first_picture = ExtResource("42_0h80i")
 second_picture = ExtResource("42_0h80i")
+first_button = Rect2(489, 480, 207, 85)
+second_button = Rect2(489, 480, 207, 85)
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1203311093]
 process_mode = 3
